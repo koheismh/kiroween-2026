@@ -1,0 +1,22 @@
+{
+    "expected":  {
+                     "paymentsPerYear":  6,
+                     "monthlyAllowanceYen":  10000
+                 },
+    "id":  "JP-04",
+    "sourceId":  "jp-cfa-mottoouen-20240731",
+    "knowledgeDate":  "2024-10-31",
+    "attester":  "koheismh",
+    "facts":  {
+                  "dependents":  1,
+                  "recipientIncomeYen":  10000000,
+                  "children":  [
+                                   {
+                                       "supported":  true,
+                                       "birthDate":  "2017-05-10"
+                                   }
+                               ]
+              },
+    "locator":  "Sections 2-4, including sibling counting",
+    "period":  "2024-10-01"
+}

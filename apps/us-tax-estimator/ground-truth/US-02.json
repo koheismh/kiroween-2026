@@ -1,0 +1,19 @@
+{
+    "expected":  {
+                     "incomeTaxCents":  387150,
+                     "standardDeductionCents":  1575000
+                 },
+    "id":  "US-02",
+    "sourceId":  "us-irb-2025-45",
+    "knowledgeDate":  "2025-12-31",
+    "attester":  "koheismh",
+    "facts":  {
+                  "claimedAsDependent":  false,
+                  "filingStatus":  "single",
+                  "wagesCents":  5000000,
+                  "age65OrOlder":  false,
+                  "blind":  false
+              },
+    "locator":  "Rev. Proc. 2025-32 section 3.01; rates from Rev. Proc. 2024-40 Table 3",
+    "period":  "2025-12-31"
+}
