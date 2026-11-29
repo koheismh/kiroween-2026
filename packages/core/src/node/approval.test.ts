@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { REQUIRED_GATES } from "../gates.js";
 import { prepareApproval, verifyApproval, type ApprovalInputs } from "./approval.js";
-import { appPath, prepareApp, verifyApp } from "./approval-files.js";
+import { appPath, verifyApp } from "./approval-files.js";
 import { canonicalDigest, generateApproverKey, signPayload, type ApprovalPayload } from "./signing.js";
 
 const PASS = "test-passphrase";
@@ -185,11 +185,6 @@ describe("verifyApp (loader) on files in a temp dir", () => {
     writeAll(inputs());
     rmSync(appPath(app, "lock"));
     expect(verifyApp(app)).toMatchObject({ ok: false, failed: "gt-lock" });
-  });
-
-  it("prepareApp refuses a failing gate report on disk", () => {
-    writeAll(inputs({ gateReport: report(dig(pack), "schema") }));
-    expect(prepareApp(app, key.keyId, "2025-01-03")).toMatchObject({ ok: false, failed: "gates" });
   });
 
   it("verifyApp refuses a record signed over a failing report on disk", () => {

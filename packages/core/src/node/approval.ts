@@ -113,8 +113,8 @@ export function prepareApproval(
  * Loader check. Recomputes digests from the current files, applies the same gate check as
  * `approve`, and verifies the signature against the committed public key.
  * The public key is trusted only if its key id equals the configured trust anchor(s); with no anchor
- * the check fails closed. The stored gate report is checked as tamper evidence only. Gate
- * recomputation belongs to `approve` (task 7.5).
+ * the check fails closed. The stored gate report is checked as tamper evidence only: it is the
+ * report `approve` wrote after recomputing the gates itself (task 7.5, node/gate-run.ts).
  * Order: record shape, trust anchor, key id, digests (pack, gate report, lock), signature, gates.
  */
 export function verifyApproval(

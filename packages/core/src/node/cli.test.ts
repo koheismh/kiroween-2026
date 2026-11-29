@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { REQUIRED_GATES } from "../gates.js";
 import { appPath } from "./approval-files.js";
 import { runCli, type CliIo } from "./cli.js";
-import { canonicalDigest } from "./signing.js";
+import { buildApp, makePackJson } from "./test-app.js";
 
 let root: string;
 let app: string;
@@ -22,7 +22,7 @@ async function keygen(): Promise<number> {
   if (code === 0 && id) writeJson(appPath(app, "trustAnchor"), { schemaVersion: 1, approverKeyId: id });
   return code;
 }
-const pack = { schemaVersion: 1, rules: [{ id: "a", n: 1 }] };
+const pack = makePackJson() as Record<string, unknown>;
 
 function io(env: Record<string, string | undefined> = { CHANGELING_PASSPHRASE: PASS }): CliIo {
   return {
@@ -41,16 +41,8 @@ function writeJson(path: string, v: unknown): void {
   writeFileSync(path, JSON.stringify(v));
 }
 
-function setup(gateStatus: "pass" | "fail" = "pass"): void {
-  writeJson(appPath(app, "pack"), pack);
-  const d = canonicalDigest(pack);
-  if (!d.ok) throw new Error("digest");
-  writeJson(appPath(app, "gateReport"), {
-    schemaVersion: 1,
-    packDigest: d.digest,
-    gates: REQUIRED_GATES.map((id) => ({ id, status: id === "citations" ? gateStatus : "pass" })),
-  });
-  writeJson(appPath(app, "lock"), { files: {} });
+function setup(bad: "none" | "citation" = "none"): void {
+  buildApp(app, { pack: bad === "citation" ? makePackJson({ quote: "text that is not in the source" }) : makePackJson() });
 }
 
 beforeEach(() => {
@@ -82,11 +74,12 @@ describe("cli", () => {
   });
 
   it("approve refuses when a required gate failed", async () => {
-    setup("fail");
+    setup("citation");
     await keygen();
     expect(await runCli(["approve", "--app", app, "--key", keyPath], io())).toBe(1);
-    expect(err.join("\n")).toContain("gates");
+    expect(err.join("\n")).toContain("citations: ");
     expect(() => readFileSync(appPath(app, "record"))).toThrow();
+    expect(existsSync(appPath(app, "gateReport"))).toBe(false);
   });
 
   it("approve refuses with a wrong passphrase", async () => {

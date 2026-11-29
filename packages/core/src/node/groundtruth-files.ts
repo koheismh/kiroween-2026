@@ -16,14 +16,22 @@ import type { RulePack } from "../model.js";
 import { appPath } from "./approval-files.js";
 import { canonicalDigest, sha256Hex } from "./signing.js";
 
-interface Snapshot {
+/**
+ * One read of the ground-truth directory and lock. Lock comparison and example evaluation both use
+ * this object, so the digests that are compared and the examples that are evaluated cannot differ.
+ */
+export interface GroundTruthSnapshot {
+  /** False when the ground-truth directory does not exist. */
+  exists: boolean;
+  /** Parsed lock: undefined when absent, null when present but unparseable. */
+  lock: unknown;
   digests: Record<string, string>;
   /** Parsed JSON examples by file name. */
   examples: Record<string, unknown>;
   failures: GroundTruthFailure[];
 }
 
-function readExamples(dir: string): Snapshot {
+function readExamples(dir: string): Pick<GroundTruthSnapshot, "digests" | "examples" | "failures"> {
   const digests: Record<string, string> = {};
   const examples: Record<string, unknown> = {};
   const failures: GroundTruthFailure[] = [];
@@ -70,13 +78,19 @@ function readLock(appDir: string): unknown {
   }
 }
 
-/** The ground-truth gate: does the directory still match `ground-truth.lock`? Never writes. */
-export function checkGroundTruth(appDir: string): GroundTruthCheck {
+/** Read the ground-truth directory and its lock once. Never writes. */
+export function readGroundTruthSnapshot(appDir: string): GroundTruthSnapshot {
   const dir = groundTruthDir(appDir);
-  if (!existsSync(dir)) return { ok: false, failures: [{ kind: "no-directory" }] };
-  const snap = readExamples(dir);
+  if (!existsSync(dir)) return { exists: false, lock: undefined, digests: {}, examples: {}, failures: [] };
+  const lock = readLock(appDir);
+  return { exists: true, lock, ...readExamples(dir) };
+}
+
+/** Lock gate on an already-read snapshot (pure). */
+export function checkGroundTruthSnapshot(snap: GroundTruthSnapshot): GroundTruthCheck {
+  if (!snap.exists) return { ok: false, failures: [{ kind: "no-directory" }] };
   const failures: GroundTruthFailure[] = [];
-  const cmp = compareLock(readLock(appDir), snap.digests);
+  const cmp = compareLock(snap.lock, snap.digests);
   if (!cmp.ok) failures.push(...cmp.failures);
   failures.push(...snap.failures, ...validateExamples(snap.examples));
   if (Object.keys(snap.digests).length === 0 && !failures.some((f) => f.kind === "no-lock")) {
@@ -85,16 +99,26 @@ export function checkGroundTruth(appDir: string): GroundTruthCheck {
   return failures.length === 0 ? { ok: true } : { ok: false, failures };
 }
 
+/** Lock gate plus evaluation on one snapshot (pure). Both parts see the same parsed examples. */
+export function checkGroundTruthSnapshotAgainstPack(snap: GroundTruthSnapshot, pack: RulePack): GroundTruthCheck {
+  const lockCheck = checkGroundTruthSnapshot(snap);
+  const failures: GroundTruthFailure[] = lockCheck.ok ? [] : [...lockCheck.failures];
+  if (snap.exists) failures.push(...evaluateExamples(pack, snap.examples));
+  return failures.length === 0 ? { ok: true } : { ok: false, failures };
+}
+
+/** The ground-truth gate: does the directory still match `ground-truth.lock`? Reads once. Never writes. */
+export function checkGroundTruth(appDir: string): GroundTruthCheck {
+  return checkGroundTruthSnapshot(readGroundTruthSnapshot(appDir));
+}
+
 /**
  * The full ground-truth gate (task 7.4, reused by approval in 7.5): lock comparison plus evaluation
- * of every attested example against `pack`. Passes only when both pass. Never writes.
+ * of every attested example against `pack`. Passes only when both pass. Reads the directory once.
+ * Never writes.
  */
 export function checkGroundTruthAgainstPack(appDir: string, pack: RulePack): GroundTruthCheck {
-  const lockCheck = checkGroundTruth(appDir);
-  const failures: GroundTruthFailure[] = lockCheck.ok ? [] : [...lockCheck.failures];
-  const dir = groundTruthDir(appDir);
-  if (existsSync(dir)) failures.push(...evaluateExamples(pack, readExamples(dir).examples));
-  return failures.length === 0 ? { ok: true } : { ok: false, failures };
+  return checkGroundTruthSnapshotAgainstPack(readGroundTruthSnapshot(appDir), pack);
 }
 
 export type AttestResult =

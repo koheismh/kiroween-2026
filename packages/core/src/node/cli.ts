@@ -10,7 +10,8 @@ import { isIsoDate } from "../dates.js";
 import { checkTrustAnchors } from "../trust.js";
 import { describeFailure } from "../groundtruth.js";
 import { attestGroundTruth } from "./groundtruth-files.js";
-import { appPath, prepareApp, verifyApp, readPublicKey, readTrustAnchors } from "./approval-files.js";
+import { appPath, verifyApp, readPublicKey, readTrustAnchors } from "./approval-files.js";
+import { prepareApp } from "./gate-run.js";
 import { restrictToCurrentUser, type AclResult } from "./acl.js";
 import { generateApproverKey, publicKeyId, signPayload, verifyPayload } from "./signing.js";
 
@@ -156,7 +157,9 @@ export async function runCli(argv: string[], io: CliIo): Promise<number> {
   }
   const prepared = prepareApp(appDir, keyId, at);
   if (!prepared.ok) {
-    io.err(`REFUSED: ${prepared.failed}: ${prepared.detail}`);
+    // Gate failures are one line per failure, each prefixed with the gate id (and example id and key for ground truth).
+    io.err(`REFUSED: ${prepared.failed}`);
+    for (const line of prepared.detail.split("\n")) io.err(`  ${line}`);
     return 1;
   }
   if (!existsSync(keyPath)) {
@@ -177,6 +180,8 @@ export async function runCli(argv: string[], io: CliIo): Promise<number> {
     io.err("REFUSED: the private key does not match the committed public key");
     return 1;
   }
+  // The report is an output of this run. It replaces any stored gate-report.json; it was never read.
+  writeFileSync(appPath(appDir, "gateReport"), JSON.stringify(prepared.gateReport, null, 2) + "\n");
   const recordPath = appPath(appDir, "record");
   mkdirSync(dirname(recordPath), { recursive: true });
   writeFileSync(

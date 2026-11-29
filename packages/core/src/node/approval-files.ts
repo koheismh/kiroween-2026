@@ -9,13 +9,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { isKeyId, type TrustAnchors } from "../trust.js";
-import {
-  prepareApproval,
-  verifyApproval,
-  type ApprovalFailure,
-  type ApprovalInputs,
-  type VerifyApprovalResult,
-} from "./approval.js";
+import { verifyApproval, type ApprovalInputs, type VerifyApprovalResult } from "./approval.js";
 
 export const APP_FILES = {
   pack: ["rules", "pack.json"],
@@ -30,9 +24,9 @@ export function appPath(appDir: string, key: keyof typeof APP_FILES): string {
   return join(appDir, ...APP_FILES[key]);
 }
 
-type Read = { ok: true; value: unknown } | { ok: false; reason: "missing" | "unparseable" };
+export type Read = { ok: true; value: unknown } | { ok: false; reason: "missing" | "unparseable" };
 
-function readJson(path: string): Read {
+export function readJson(path: string): Read {
   if (!existsSync(path)) return { ok: false, reason: "missing" };
   try {
     return { ok: true, value: JSON.parse(readFileSync(path, "utf8")) as unknown };
@@ -81,14 +75,4 @@ export function verifyApp(appDir: string, outOfBandKeyId?: string): VerifyApprov
   const rec = readJson(appPath(appDir, "record"));
   if (!rec.ok) return { ok: false, failed: "record", detail: `approval record is ${rec.reason}` };
   return verifyApproval(inputs, rec.value, readPublicKey(appDir), readTrustAnchors(appDir, outOfBandKeyId));
-}
-
-/** Pre-sign check for `approve`: same digests and gate check as the loader. */
-export function prepareApp(appDir: string, approverKeyId: string, approvedAt: string) {
-  const { inputs, unparseable } = readApprovalInputs(appDir);
-  if (unparseable.length > 0) {
-    const f: ApprovalFailure = { ok: false, failed: "record", detail: `unparseable JSON: ${unparseable.join(", ")}` };
-    return f;
-  }
-  return prepareApproval(inputs, approverKeyId, approvedAt);
 }
