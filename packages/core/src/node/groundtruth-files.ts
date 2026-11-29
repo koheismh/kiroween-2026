@@ -5,12 +5,14 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "
 import { join } from "node:path";
 import {
   compareLock,
+  evaluateExamples,
   GROUND_TRUTH_LOCK_FILE,
   validateExamples,
   type GroundTruthCheck,
   type GroundTruthFailure,
   type GroundTruthLock,
 } from "../groundtruth.js";
+import type { RulePack } from "../model.js";
 import { appPath } from "./approval-files.js";
 import { canonicalDigest, sha256Hex } from "./signing.js";
 
@@ -80,6 +82,18 @@ export function checkGroundTruth(appDir: string): GroundTruthCheck {
   if (Object.keys(snap.digests).length === 0 && !failures.some((f) => f.kind === "no-lock")) {
     failures.push({ kind: "no-examples" });
   }
+  return failures.length === 0 ? { ok: true } : { ok: false, failures };
+}
+
+/**
+ * The full ground-truth gate (task 7.4, reused by approval in 7.5): lock comparison plus evaluation
+ * of every attested example against `pack`. Passes only when both pass. Never writes.
+ */
+export function checkGroundTruthAgainstPack(appDir: string, pack: RulePack): GroundTruthCheck {
+  const lockCheck = checkGroundTruth(appDir);
+  const failures: GroundTruthFailure[] = lockCheck.ok ? [] : [...lockCheck.failures];
+  const dir = groundTruthDir(appDir);
+  if (existsSync(dir)) failures.push(...evaluateExamples(pack, readExamples(dir).examples));
   return failures.length === 0 ? { ok: true } : { ok: false, failures };
 }
 

@@ -1,5 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { describeFailure } from "../../../packages/core/src/groundtruth.js";
+import { checkGroundTruthAgainstPack } from "../../../packages/core/src/node/groundtruth-files.js";
 import { loadPack, runCandidates, verifyCitations } from "../../../packages/core/src/node/pack-files.js";
 
 const appDir = fileURLToPath(new URL("..", import.meta.url));
@@ -15,5 +17,10 @@ describe("jp-child-allowance rule pack", () => {
   // Smoke check only: the candidates are agent-suggested and are not attested ground truth.
   it("agrees with the agent-suggested candidates", () => {
     expect(runCandidates(pack, appDir, ["monthlyAllowanceYen"])).toEqual([]);
+  });
+  // Read-only: evaluates every attested example in ground-truth/ and compares every expected key.
+  it("matches every attested ground-truth example and the lock", () => {
+    const r = checkGroundTruthAgainstPack(appDir, pack);
+    expect(r.ok ? [] : r.failures.map(describeFailure)).toEqual([]);
   });
 });

@@ -3,7 +3,9 @@
 // (see node/groundtruth-files.ts). Agent-suggested candidates are never an input to this module.
 import { z } from "zod";
 import { isIsoDate } from "./dates.js";
+import { evaluate } from "./evaluator.js";
 import type { GateResult } from "./gates.js";
+import type { RulePack, Scalar } from "./model.js";
 
 const HEX64 = /^[0-9a-f]{64}$/;
 const IsoDate = z.string().refine(isIsoDate, "expected YYYY-MM-DD");
@@ -53,7 +55,12 @@ export type GroundTruthFailure =
   | { kind: "added"; file: string }
   | { kind: "removed"; file: string }
   | { kind: "invalid-example"; file: string; issues: string[] }
-  | { kind: "duplicate-id"; id: string; files: string[] };
+  | { kind: "duplicate-id"; id: string; files: string[] }
+  // Evaluation failures (task 7.4). Each names the example id and, where it applies, the output key.
+  | { kind: "missing-output"; id: string; key: string }
+  | { kind: "unsupported-example"; id: string; reasons: string[] }
+  | { kind: "evaluation-error"; id: string; message: string }
+  | { kind: "value-mismatch"; id: string; key: string; expected: FactValue; actual: Scalar };
 
 export type GroundTruthCheck = { ok: true } | { ok: false; failures: GroundTruthFailure[] };
 
@@ -104,8 +111,58 @@ export function validateExamples(examples: Readonly<Record<string, unknown>>): G
   return failures;
 }
 
+/**
+ * Evaluate every valid example with the pack and compare every key of `expected` with the output
+ * (task 7.4). Independent of the lock: a valid lock does not make a wrong rule output pass.
+ * Examples that fail schema validation are skipped here; `validateExamples` reports them.
+ * A missing key, an `unsupported` result, an evaluation error and any value mismatch are failures.
+ * Nothing is substituted for a failed value.
+ */
+export function evaluateExamples(pack: RulePack, examples: Readonly<Record<string, unknown>>): GroundTruthFailure[] {
+  const failures: GroundTruthFailure[] = [];
+  for (const file of Object.keys(examples).sort()) {
+    const p = GroundTruthExampleSchema.safeParse(examples[file]);
+    if (!p.success) continue;
+    const ex = p.data;
+    const keys = Object.keys(ex.expected);
+    let res: ReturnType<typeof evaluate>;
+    try {
+      res = evaluate(pack, { facts: ex.facts, period: ex.period, knowledgeDate: ex.knowledgeDate, outputs: keys });
+    } catch (err) {
+      failures.push({ kind: "evaluation-error", id: ex.id, message: err instanceof Error ? err.message : String(err) });
+      continue;
+    }
+    if (res.kind !== "ok") {
+      failures.push({
+        kind: "unsupported-example",
+        id: ex.id,
+        reasons: res.reasons.map((r) => `${r.code}${r.path ? `(${r.path})` : ""}`),
+      });
+      continue;
+    }
+    for (const key of keys) {
+      const actual = Object.prototype.hasOwnProperty.call(res.values, key) ? res.values[key] : undefined;
+      if (actual === undefined) {
+        failures.push({ kind: "missing-output", id: ex.id, key });
+        continue;
+      }
+      const expected = ex.expected[key] as FactValue;
+      if (expected !== actual) failures.push({ kind: "value-mismatch", id: ex.id, key, expected, actual });
+    }
+  }
+  return failures;
+}
+
 export function describeFailure(f: GroundTruthFailure): string {
   switch (f.kind) {
+    case "missing-output":
+      return `example ${f.id}: the rule pack produced no output for key ${f.key}`;
+    case "unsupported-example":
+      return `example ${f.id}: evaluation returned unsupported (${f.reasons.join(", ")})`;
+    case "evaluation-error":
+      return `example ${f.id}: evaluation failed: ${f.message}`;
+    case "value-mismatch":
+      return `example ${f.id}: key ${f.key} expected ${JSON.stringify(f.expected)}, rule pack gave ${JSON.stringify(f.actual)}`;
     case "no-directory":
       return "ground-truth directory is missing";
     case "no-lock":
