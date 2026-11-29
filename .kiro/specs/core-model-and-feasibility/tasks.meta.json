@@ -112,6 +112,18 @@
         "chatSessionId": "sess_469244f9-c6ae-4029-b7a8-8798ee580371",
         "timestamp": 1795624166287
       }
+    ],
+    "7.4 Evaluate all attested examples against the S1 rule sets and make mismatches fail the ground-truth gate. Scope:": [
+      {
+        "executionId": "2f82a448-b59a-4292-8771-13cf008f819e",
+        "chatSessionId": "sess_5f775c99-c52b-4545-93b5-3b8630e0fcdf",
+        "timestamp": 1795946550472
+      },
+      {
+        "executionId": "2f82a448-b59a-4292-8771-13cf008f819e",
+        "chatSessionId": "sess_5f775c99-c52b-4545-93b5-3b8630e0fcdf",
+        "timestamp": 1795947351159
+      }
     ]
   }
 }

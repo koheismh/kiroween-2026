@@ -1,4 +1,4 @@
-﻿# Tasks: Core Model and Feasibility Spikes
+# Tasks: Core Model and Feasibility Spikes
 
 Time boxes are hard limits. At the limit, stop, record the result in `docs/spikes/<id>.md`, and report GO, GO-WITH-FALLBACK, or NO-GO. Do not extend a box without approval. Commit and push after each numbered task (see git-workflow steering).
 
@@ -66,8 +66,20 @@ Status as of 2026-11-24 (JST): tasks 1 to 4 done. Checkpoint 1 closed (continue 
   - [x] 7.2.1 Fix the ground-truth schema: allow nested array and object facts (integers, strings, booleans, null; no floats) as used by the JP rule pack, and reject empty `expected` outputs. Add regression tests using both apps' input formats (US flat facts, JP array/object facts), including rejection cases. Temp directories or in-memory data only; no real ground truth, no `attest` on real apps.
   - [x] 7.2.2 Verify the PreToolUse hook in a live Kiro session using disposable files only (a `ground-truth/` path, an `approvals/` path, and a `ground-truth-candidates/` control). Delete them afterwards and confirm with `git status`. Record the result in `docs/spikes/s3.md`, including anything not observed.
   - [x] 7.3 **Human:** author and attest at least 3 US and 3 JP examples from official sources. An agent may list candidates in `ground-truth-candidates/`. Done in commit `fe28da4`: 10 JP and 4 US examples. Workflow and limits: `docs/decisions.md` (2026-11-29) and `docs/spikes/s3.md`.
-  - [ ] 7.4 Run the S1 rule sets against attested examples and record mismatches
-  - [ ] 7.5 Gate recomputation before approval: `approve` recomputes the schema, citations, and ground-truth gates itself from the pack, source snapshots, and attested ground truth. It must not read or trust a stored `gate-report.json`. The report is an output of that run, bound to the pack digest. `verifyApproval` keeps its stored-report check as tamper evidence only. Add tests where a hand-written passing report over a failing pack is not approvable. _Requirements: R5.5, R5.8, R6_
+  - [x] 7.4 Evaluate all attested examples against the S1 rule sets and make mismatches fail the ground-truth gate. Scope:
+    - Evaluate every example in each app's `ground-truth/` (all 14: 10 JP, 4 US) using its `facts`, `period` and `knowledgeDate`, and compare every key of `expected` with the evaluated output. Do not sample.
+    - The gate fails for: a missing output key, an `unsupported` result, an evaluation error, an extra or missing example versus the lock, and any value mismatch. Each failure names the example id and key. Never substitute a best-guess value.
+    - The gate result must not depend on the lock alone. A valid lock with a wrong rule output must still fail.
+    - Add regression tests (temp directories or in-memory data, never real `ground-truth/`): a valid lock plus a deliberately wrong rule output fails; a missing output key fails; an `unsupported` result fails; an unevaluable example fails; a correct pack passes.
+    - Run the real packs against the real attested examples read-only. Record every mismatch in `docs/spikes/s1.md` or `docs/spikes/s3.md` and fix the rule pack or the evaluator, never the attested example. A suspected wrong example is reported to the human, who decides. Agents must not edit `ground-truth/`, its lock, or `approvals/`, and must not run `attest` or `approve`.
+    - Record what was not verified, including boundary cases the 14 examples do not cover.
+    - Task 7.5 reuses this gate for approval.
+  - [ ] 7.5 Gate recomputation before approval: `approve` recomputes the schema, citations, and ground-truth gates itself from the pack, source snapshots, and attested ground truth. It must not read or trust a stored `gate-report.json`. The report is an output of that run, bound to the pack digest. `verifyApproval` keeps its stored-report check as tamper evidence only. _Requirements: R5.5, R5.8, R6_
+    - The ground-truth gate in `approve` is a fresh call to `checkGroundTruthAgainstPack` (task 7.4) with the pack being approved. It is never skipped, cached, or replaced by a stored result.
+    - Lock validation and example evaluation use the same parsed ground-truth snapshot, read once per run. Refactor `checkGroundTruth` and `checkGroundTruthAgainstPack` so the directory is not read twice (no check-then-read gap between the digest that is locked and the examples that are evaluated).
+    - `approve` refuses when any of the schema, citation, or ground-truth gates fails, and writes nothing. The failure output names the gate and, for ground truth, the example id and key.
+    - Regression tests (temp directories or in-memory data, never real `ground-truth/`, `approvals/`, or `attest`/`approve` on real apps): a hand-written passing `gate-report.json` over a pack that fails the schema gate, the citation gate, or the ground-truth gate (lock failure, value mismatch, `unsupported` result) is not approvable, one test per gate; a forged report is ignored and replaced by the recomputed one; a stale report bound to another pack digest is rejected; a snapshot that changes between lock check and evaluation cannot be observed (the same snapshot object is used for both); a correct pack with no stored report is approvable.
+    - Do not run `approve` on the real apps. Task 7.5 is not executed until the developer starts it.
   - _Requirements: R6_
 
 - [ ] 8. S5: Agent-drafted proposal from a real diff (box: 2 h; depends on 5, 6, 7) - not started
