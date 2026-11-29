@@ -101,6 +101,7 @@ Node exports the encrypted key as PBES2 with PBKDF2-HMAC-SHA256 at 2048 iteratio
 - Agents propose examples into `ground-truth-candidates/` only.
 - Hooks (created in task 7.2) ask for confirmation on agent writes to `ground-truth/**` and `approvals/**`. Hooks are a guard rail. The digest lock is the enforcement.
 - Where a second independent oracle exists (for example IRS tax tables), prefer it. S2 records which are available.
+- Verification workflow used for task 7.3: (1) an AI derives expected outputs from the official snapshots, separately from the rule pack; (2) a second AI reviews them independently; (3) the human checks each example against the source and runs `attest`. The review was not fully blind (see `docs/decisions.md`, 2026-11-29). Only step 3 makes an example ground truth. Agents do not write `ground-truth/` or run `attest`.
 
 ## Source trust chain
 A citation is checked in this order: the rule pack cites a SHA-256, the loader recomputes the hash of `original.bin`, the text is re-derived from those bytes with the shared extractor (`packages/core/src/extract.ts`, also used by `scripts/snapshot.mjs`), and the quote is searched in that derived text. `meta.json` and `extracted.txt` are only compared against the derived values, never used as input. The pack digest that approval signs (task 6) covers the cited hash, so the chain ends at a signed value.

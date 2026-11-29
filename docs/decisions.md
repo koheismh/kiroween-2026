@@ -66,3 +66,10 @@ Short entries. Newest last. Format: date, decision, reason, consequence.
 - Finding: `task_get` and `task_update` returned "not found" for IDs with a letter suffix (`7.2a`, `7.2b`, `8a`). Verified: both calls failed on 7.2a. The status `[~]` on 7.2a was left by the failed out-of-band attempt and is reset to `[ ]`.
 - Decision: renamed 7.2a to 7.2.1, 7.2b to 7.2.2, and 8a to 8.5 (under task 8). Use numeric-only IDs (`N`, `N.M`, `N.M.K`) from now on.
 - Verification: `task_get` finds 7.2.1, 7.2.2, and 8.5, all `not_started`. Not verified: `task_update` on the new IDs (no status change was made, by request). git grep shows the old IDs only in this file's history entries.
+
+## 2026-11-29: Ground-truth verification workflow (task 7.3)
+- Decision: ground truth is produced in three steps. (1) Expected outputs are derived by an AI from the official source snapshots, independently of the rule pack. (2) A second AI (ChatGPT) reviews the derivations independently. (3) The human developer reviews each example against the source and runs `attest`. The attested set is 10 JP and 4 US examples, committed in `fe28da4` (`apps/*/ground-truth/`, with `ground-truth.lock` per app). This replaces the earlier assumption that the human authors every example by hand.
+- Honest limit: the review was not fully blind. The reviewer and the human saw the proposed expected values and the context while checking them, so they could be anchored by them. The independence claim is: the expected values did not come from the rule pack under test. It is not a claim of blind double entry.
+- Protection unchanged: agents did not write `ground-truth/` or `approvals/`, did not run `attest`, and the PreToolUse hook and digest lock still apply. Agent-suggested material stays in `ground-truth-candidates/` and is not used by any gate. In this bookkeeping step the attested files were not modified.
+- Limits: see `docs/spikes/s3.md`, entry 2026-11-29. Examples are synthetic cases from official snapshots and are labeled so. A verbatim citation check and the lock do not verify legal interpretation.
+- Status: done. The rule sets have not yet been run against these examples (task 7.4).
