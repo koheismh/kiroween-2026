@@ -1,4 +1,4 @@
-# Tasks: Core Model and Feasibility Spikes
+﻿# Tasks: Core Model and Feasibility Spikes
 
 Time boxes are hard limits. At the limit, stop, record the result in `docs/spikes/<id>.md`, and report GO, GO-WITH-FALLBACK, or NO-GO. Do not extend a box without approval. Commit and push after each numbered task (see git-workflow steering).
 
@@ -87,7 +87,7 @@ Status as of 2026-11-24 (JST): tasks 1 to 4 done. Checkpoint 1 closed (continue 
   - Independence: the agent must not see the existing revised rule. The repo pack (`apps/us-tax-estimator/rules/pack.json`) already holds the $15,750 version, `ground-truth/` and `ground-truth-candidates/` hold expected values, and `docs/spikes/s1.md` describes the revision. The agent receives only: the section diff, a baseline pack, the pack schema, and the proposal format. The baseline pack is derived mechanically from the repo pack by dropping every version with `knownFrom` after the original snapshot's publication date (script committed, output hash recorded). Record which files the agent read (tool-call list) and flag any read of a forbidden path as a contaminated run.
   - Evidence rule: every artifact below is committed as produced, before any edit, and later edits are separate commits so `git diff <unedited-commit>..HEAD` reproduces the human changes. Nothing is rewritten or re-run silently; a re-run gets a new numbered directory.
   - Failure labels: each recorded failure is tagged `genuine` (the agent's proposal or a gate was wrong, or a tool broke) or `deliberate negative test` (a case built to prove a gate refuses, for example a proposal with a wrong value or a mangled quote). Negative tests use temp copies and a labelled fixture, never the agent's real proposal files, and are never counted as a verdict on the agent.
-  - [ ] 8.1 Section diff between the original and revised US snapshots
+  - [x] 8.1 Section diff between the original and revised US snapshots
     - A committed script (`spikes/s5/diff.ts`, throwaway) takes the two snapshot directories, verifies each against its `meta.json` sha256 through the shared loader, splits the extracted text into sections, and writes `spikes/s5/run-1/diff.json` and `diff.md`. Output includes both sha256 values, section keys, and the verbatim changed passages in the original English. Restrict the diff input to the standard-deduction sections (`.08` OBBBA section 70102 and the section 3 table for 2025); record how the sections were chosen and any section skipped.
     - Record the exact command line and the tool versions. Running the script twice must give byte-identical output (verify and record).
   - [ ] 8.2 A Kiro agent drafts a proposal. Record the prompt and the unedited output.

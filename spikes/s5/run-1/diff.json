@@ -1,0 +1,484 @@
+{
+  "spike": "S5 task 8.1",
+  "label": "historical replay of published IRS text; not live detection",
+  "command": "node spikes/s5/diff.ts apps/us-tax-estimator/sources/us-irb-2024-45 apps/us-tax-estimator/sources/us-irb-2025-45 spikes/s5/run-1",
+  "tools": {
+    "node": "v26.13.1",
+    "typescript": "7.0.2",
+    "loader": "packages/core/dist/node/snapshots.js (loadSnapshot)"
+  },
+  "snapshots": {
+    "original": {
+      "id": "us-irb-2024-45",
+      "sha256": "cef28b208f698990d7d437709b203c20070d1a84c20fc9e67a2f2a741bd97320",
+      "document": "Rev. Proc. 2024-40",
+      "region": {
+        "startLine": 1252,
+        "endLine": 1681,
+        "startAnchorOccurrences": 2,
+        "endAnchorOccurrences": 2
+      }
+    },
+    "revised": {
+      "id": "us-irb-2025-45",
+      "sha256": "990554f1113fcf41f9be878868cd8e9c2b9f14ae9c75e721c055568a9c703517",
+      "document": "Rev. Proc. 2025-32",
+      "region": {
+        "startLine": 604,
+        "endLine": 636,
+        "startAnchorOccurrences": 2,
+        "endAnchorOccurrences": 2
+      }
+    }
+  },
+  "selection": {
+    "method": "Sections split by headings (`SECTION n.` and `.nn` items) inside a region cut from each snapshot by anchor lines. Selected by explicit key after reading both tables of contents: original 2.15 (Standard Deduction); revised 2.08 (OBBBA section 70102) and 3.01 (2025 table that removes 2.15(1)). Each selection is checked by content (see script `need` calls).",
+    "regionNote": "The revised region ends before 'SECTION 4. 2026 ADJUSTED ITEMS', so no 2026 text is part of the diff input.",
+    "selected": {
+      "original": [
+        {
+          "key": "2.15",
+          "title": "Standard Deduction .",
+          "lines": "1443-1456",
+          "textSha256": "158d86edd7bfce4a0e6df8a5c767001ffa733847210a037a7720c7c2ca11a9a0"
+        }
+      ],
+      "revised": [
+        {
+          "key": "2.08",
+          "title": "Section 70102 of the OBBBA amends § 63(c)(7) to make the temporary increases of ",
+          "lines": "612-612",
+          "textSha256": "e4504dd34f05533a6a058856bb125c7128b198ab6c82e272ba5b42a87f5a761f"
+        },
+        {
+          "key": "3.01",
+          "title": "Removal of Section 2.15(1) of Rev. Proc. 2024-40. Section 63(c)(7) as amended by",
+          "lines": "622-633",
+          "textSha256": "f5b50dee69f64c7557a8f768bdd684adca77ba4057d88f95747a5308bb1e7264"
+        }
+      ]
+    },
+    "skippedSections": {
+      "original": [
+        {
+          "key": "2",
+          "title": "2025 ADJUSTED ITEMS"
+        },
+        {
+          "key": "2.01",
+          "title": "Tax Rate Tables . For taxable years beginning in 2025, the t"
+        },
+        {
+          "key": "2.02",
+          "title": "Unearned Income of Minor Children Subject to the “Kiddie Tax"
+        },
+        {
+          "key": "2.03",
+          "title": "Maximum Capital Gains Rate (§ 1(h), § 1(j)(5)) . For taxable"
+        },
+        {
+          "key": "2.04",
+          "title": "Adoption Credit . For taxable years beginning in 2025, under"
+        },
+        {
+          "key": "2.05",
+          "title": "Child Tax Credit . For taxable years beginning in 2025, the "
+        },
+        {
+          "key": "2.06",
+          "title": "Earned Income Credit ."
+        },
+        {
+          "key": "2.07",
+          "title": "Refundable Credit for Coverage Under a Qualified Health Plan"
+        },
+        {
+          "key": "2.08",
+          "title": "Rehabilitation Expenditures Treated as Separate New Building"
+        },
+        {
+          "key": "2.09",
+          "title": "Low-Income Housing Credit . For calendar year 2025, the amou"
+        },
+        {
+          "key": "2.10",
+          "title": "Employee Health Insurance Expense of Small Employers . For t"
+        },
+        {
+          "key": "2.11",
+          "title": "Exemption Amounts for Alternative Minimum Tax . For taxable "
+        },
+        {
+          "key": "2.12",
+          "title": "Alternative Minimum Tax Exemption for a Child Subject to the"
+        },
+        {
+          "key": "2.13",
+          "title": "Certain Expenses of Elementary and Secondary School Teachers"
+        },
+        {
+          "key": "2.14",
+          "title": "Transportation Mainline Pipeline Construction Industry Optio"
+        },
+        {
+          "key": "2.16",
+          "title": "Cafeteria Plans . For taxable years beginning in 2025, the d"
+        },
+        {
+          "key": "2.17",
+          "title": "Qualified Transportation Fringe Benefit . For taxable years "
+        },
+        {
+          "key": "2.18",
+          "title": "Income from United States Savings Bonds for Taxpayers Who Pa"
+        },
+        {
+          "key": "2.19",
+          "title": "Adoption Assistance Programs . For taxable years beginning i"
+        },
+        {
+          "key": "2.20",
+          "title": "Private Activity Bonds Volume Cap . For calendar year 2025, "
+        },
+        {
+          "key": "2.21",
+          "title": "Loan Limits on Agricultural Bonds . For calendar year 2025, "
+        },
+        {
+          "key": "2.22",
+          "title": "General Arbitrage Rebate Rules . For bond years ending in 20"
+        },
+        {
+          "key": "2.23",
+          "title": "Safe Harbor Rules for Broker Commissions on Guaranteed Inves"
+        },
+        {
+          "key": "2.24",
+          "title": "Gross Income Limitation for a Qualifying Relative . For taxa"
+        },
+        {
+          "key": "2.25",
+          "title": "Election to Expense Certain Depreciable Assets . For taxable"
+        },
+        {
+          "key": "2.26",
+          "title": "Energy Efficient Commercial Buildings Deduction . For taxabl"
+        },
+        {
+          "key": "2.27",
+          "title": "Qualified Business Income . For taxable years beginning in 2"
+        },
+        {
+          "key": "2.28",
+          "title": "Eligible Long-Term Care Premiums . For taxable years beginni"
+        },
+        {
+          "key": "2.29",
+          "title": "Medical Savings Accounts ."
+        },
+        {
+          "key": "2.30",
+          "title": "Interest on Education Loans . For taxable years beginning in"
+        },
+        {
+          "key": "2.31",
+          "title": "Limitation on Use of Cash Method of Accounting . For taxable"
+        },
+        {
+          "key": "2.32",
+          "title": "Threshold for Excess Business Loss . For taxable years begin"
+        },
+        {
+          "key": "2.33",
+          "title": "Treatment of Dues Paid to Agricultural or Horticultural Orga"
+        },
+        {
+          "key": "2.34",
+          "title": "Insubstantial Benefit Limitations for Contributions Associat"
+        },
+        {
+          "key": "2.35",
+          "title": "Special Rules for Credits and Deductions . For taxable years"
+        },
+        {
+          "key": "2.36",
+          "title": "Tax on Insurance Companies Other than Life Insurance Compani"
+        },
+        {
+          "key": "2.37",
+          "title": "Expatriation to Avoid Tax . For calendar year 2025, under § "
+        },
+        {
+          "key": "2.38",
+          "title": "Tax Responsibilities of Expatriation . For taxable years beg"
+        },
+        {
+          "key": "2.39",
+          "title": "Foreign Earned Income Exclusion . For taxable years beginnin"
+        },
+        {
+          "key": "2.40",
+          "title": "Debt Instruments Arising Out of Sales or Exchanges . For cal"
+        },
+        {
+          "key": "2.41",
+          "title": "Unified Credit Against Estate Tax . For an estate of any dec"
+        },
+        {
+          "key": "2.42",
+          "title": "Valuation of Qualified Real Property in Decedent’s Gross Est"
+        },
+        {
+          "key": "2.43",
+          "title": "Annual Exclusion for Gifts ."
+        },
+        {
+          "key": "2.44",
+          "title": "Tax on Arrow Shafts . For calendar year 2025, the tax impose"
+        },
+        {
+          "key": "2.45",
+          "title": "Passenger Air Transportation Excise Tax . For calendar year "
+        },
+        {
+          "key": "2.46",
+          "title": "Tax on Certain Uses of Crude Oil and Petroleum Products. For"
+        },
+        {
+          "key": "2.47",
+          "title": "Reporting Exception for Certain Exempt Organizations with No"
+        },
+        {
+          "key": "2.48",
+          "title": "Notice of Large Gifts Received from Foreign Persons . For ta"
+        },
+        {
+          "key": "2.49",
+          "title": "Persons Against Whom a Federal Tax Lien Is Not Valid . For c"
+        },
+        {
+          "key": "2.50",
+          "title": "Property Exempt from Levy . For calendar year 2025, the valu"
+        },
+        {
+          "key": "2.51",
+          "title": "Exempt Amount of Wages, Salary, or Other Income . For taxabl"
+        },
+        {
+          "key": "2.52",
+          "title": "Interest on a Certain Portion of the Estate Tax Payable in I"
+        },
+        {
+          "key": "2.53",
+          "title": "Failure to File Tax Return . In the case of any return requi"
+        },
+        {
+          "key": "2.54",
+          "title": "Failure to File Certain Information Returns, Registration St"
+        },
+        {
+          "key": "2.55",
+          "title": "Other Assessable Penalties With Respect to the Preparation o"
+        },
+        {
+          "key": "2.56",
+          "title": "Failure to File Partnership Return . In the case of any retu"
+        },
+        {
+          "key": "2.57",
+          "title": "Failure to File S Corporation Return . In the case of any re"
+        },
+        {
+          "key": "2.58",
+          "title": "Failure to File Correct Information Returns . In the case of"
+        },
+        {
+          "key": "2.59",
+          "title": "Failure to Furnish Correct Payee Statements . In the case of"
+        },
+        {
+          "key": "2.60",
+          "title": "Revocation or Denial of Passport in Case of Certain Tax Deli"
+        },
+        {
+          "key": "2.61",
+          "title": "Attorney Fee Awards . For fees incurred in calendar year 202"
+        },
+        {
+          "key": "2.62",
+          "title": "Periodic Payments Received Under Qualified Long-Term Care In"
+        },
+        {
+          "key": "2.63",
+          "title": "Qualified Small Employer Health Reimbursement Arrangement . "
+        }
+      ],
+      "revised": [
+        {
+          "key": "2",
+          "title": "CHANGES"
+        },
+        {
+          "key": "2.01",
+          "title": "Section 70101 of the OBBBA amends § 1(j) to make the tax rat"
+        },
+        {
+          "key": "2.02",
+          "title": "Section 70402 of the OBBBA adds § 23(a)(4) which provides th"
+        },
+        {
+          "key": "2.03",
+          "title": "Section 70104 of the OBBBA amends § 24 to make the increased"
+        },
+        {
+          "key": "2.04",
+          "title": "Section 71305 of the OBBBA removes § 36B(f)(2)(B), which lim"
+        },
+        {
+          "key": "2.05",
+          "title": "Section 70422(a) of the OBBBA amends § 42(h)(3)(I) to increa"
+        },
+        {
+          "key": "2.06",
+          "title": "Section 70401 of the OBBBA amends § 45F to increase the amou"
+        },
+        {
+          "key": "2.07",
+          "title": "Section 70107 of the OBBBA amends § 55(d)(4) to make the tem"
+        },
+        {
+          "key": "2.09",
+          "title": "Section 70412 of the OBBBA amends § 127(c)(1)(B) to make the"
+        },
+        {
+          "key": "2.10",
+          "title": "Section 70306 of the OBBBA amends § 179 by increasing the ma"
+        },
+        {
+          "key": "2.11",
+          "title": "Section 70507 of the OBBBA terminated § 179D for property th"
+        },
+        {
+          "key": "2.12",
+          "title": "Section 70105 of the OBBBA amended § 199A(i) to add a minimu"
+        },
+        {
+          "key": "2.13",
+          "title": "Section 70115 of the OBBBA amended § 529A(b)(2)(B)(i) to var"
+        },
+        {
+          "key": "2.14",
+          "title": "Section 70106 of the OBBBA amends § 2010(c)(3) by increasing"
+        },
+        {
+          "key": "2.15",
+          "title": "Section 70433(a) of the OBBBA amends § 6041(a) to increase t"
+        },
+        {
+          "key": "2.16",
+          "title": "Section 70421(d)(2)(A) of the OBBBA adds § 6726, which, effe"
+        },
+        {
+          "key": "3",
+          "title": "2025 ADJUSTED ITEMS AS MODIFIED, SUPERSEDED OR SUPPLEMENTED"
+        },
+        {
+          "key": "3.02",
+          "title": "Removal of Section 2.25 of Rev. Proc. 2024-40."
+        }
+      ]
+    },
+    "skippedWithinSelected": [
+      {
+        "key": "2.15(2),(3) of original",
+        "reason": "Dependent and aged/blind amounts. The selected revised sections do not restate them for 2025, so there is nothing to diff.",
+        "lines": [
+          "(2) Dependent . For taxable years beginning in 2025, the standard deduction amount under § 63(c)(5) for an individual who may be claimed as a dependent by another taxpayer cannot exceed the greater of (1) $1,350, or (2) the sum of $450 and the individual’s earned income.",
+          "(3) Aged or blind . For taxable years beginning in 2025, the additional standard deduction amount under § 63(f) for the aged or the blind is $1,600. The additional standard deduction amount is increased to $2,000 if the individual is also unmarried and not a surviving spouse."
+        ]
+      }
+    ]
+  },
+  "diffs": [
+    {
+      "id": "D1",
+      "kind": "changed",
+      "original": {
+        "snapshot": "us-irb-2024-45",
+        "key": "2.15(1)"
+      },
+      "revised": {
+        "snapshot": "us-irb-2025-45",
+        "key": "3.01"
+      },
+      "hunks": [
+        {
+          "before": [],
+          "removed": [
+            " (1) In general . For taxable years beginning in 2025, the standard deduction amounts under § 63(c)(2) are as follows:"
+          ],
+          "added": [
+            " .01 Removal of Section 2.15(1) of Rev. Proc. 2024-40. Section 63(c)(7) as amended by the OBBBA provides the standard deduction amounts under § 63(c)(2) for any taxable year beginning in 2025 as follows:"
+          ]
+        },
+        {
+          "before": [
+            " Married Individuals Filing Joint Returns and Surviving Spouses (§ 1(j)(2)(A)) "
+          ],
+          "removed": [
+            " $30,000 "
+          ],
+          "added": [
+            " $31,500 "
+          ]
+        },
+        {
+          "before": [
+            " Heads of Households (§ 1(j)(2)(B)) "
+          ],
+          "removed": [
+            " $22,500 "
+          ],
+          "added": [
+            " $23,625 "
+          ]
+        },
+        {
+          "before": [
+            " Unmarried Individuals (other than Surviving Spouses and Heads of Households) (§ 1(j)(2)(C)) "
+          ],
+          "removed": [
+            " $15,000 "
+          ],
+          "added": [
+            " $15,750 "
+          ]
+        },
+        {
+          "before": [
+            " Married Individuals Filing Separate Returns (§ 1(j)(2)(D)) "
+          ],
+          "removed": [
+            " $15,000 "
+          ],
+          "added": [
+            " $15,750 ",
+            " Accordingly, section 2.15(1) of Rev. Proc. 2024-40 is removed."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "kind": "added",
+      "original": null,
+      "revised": {
+        "snapshot": "us-irb-2025-45",
+        "key": "2.08"
+      },
+      "verbatim": [
+        " .08 Section 70102 of the OBBBA amends § 63(c)(7) to make the temporary increases of the basic standard deduction amounts provided in § 63(c)(2) that were effective for taxable years beginning after December 31, 2017, and before January 1, 2026, permanent, and further increased the base amounts. As a result, § 63(c)(7) as amended by the OBBBA provides that, for taxable years beginning after December 31, 2024, the basic standard deduction amounts provided in § 63(c)(2) are increased to $15,750 for single individuals and married individuals filing separate returns; $23,625 for heads of households; and $31,500 for married individuals filing a joint return and surviving spouses. These amounts are adjusted for inflation for taxable years beginning after 2025. See section 3 of this revenue procedure for removal of section 2.15(1) of Rev. Proc. 2024-40."
+      ]
+    }
+  ]
+}
