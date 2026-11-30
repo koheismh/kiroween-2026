@@ -90,13 +90,14 @@ Status as of 2026-11-24 (JST): tasks 1 to 4 done. Checkpoint 1 closed (continue 
   - [x] 8.1 Section diff between the original and revised US snapshots
     - A committed script (`spikes/s5/diff.ts`, throwaway) takes the two snapshot directories, verifies each against its `meta.json` sha256 through the shared loader, splits the extracted text into sections, and writes `spikes/s5/run-1/diff.json` and `diff.md`. Output includes both sha256 values, section keys, and the verbatim changed passages in the original English. Restrict the diff input to the standard-deduction sections (`.08` OBBBA section 70102 and the section 3 table for 2025); record how the sections were chosen and any section skipped.
     - Record the exact command line and the tool versions. Running the script twice must give byte-identical output (verify and record).
-  - [ ] 8.2 A Kiro agent drafts a proposal. Record the prompt and the unedited output.
+  - [-] 8.2 A Kiro agent drafts a proposal. Record the prompt and the unedited output.
     - Save the exact prompt text the agent received as `spikes/s5/run-1/prompt.md`, with the list of context files and their sha256. Run the agent in a fresh session, as a distinct agent invocation, with no pack, ground-truth or spec-note context beyond the allowed inputs.
     - Proposal format: a candidate `pack.json` (complete, schema-valid) and `notes.md` listing each change with the verbatim quote and its snapshot id. Written to `apps/us-tax-estimator/proposals/s5-run-1/`. The agent does not add or change ground truth and does not touch `ground-truth/`, `approvals/` or the real `rules/pack.json`.
     - Commit the agent's output unedited as its own commit and record the commit hash in `docs/spikes/s5.md`. Also save the agent's final chat response verbatim as `spikes/s5/run-1/agent-response.md`.
   - [ ] 8.3 Run all required gates. Record every failure.
     - Build a temp app directory (candidate pack, both source snapshots, the real attested `ground-truth/` read-only copy) and run `runGates` on it with the shared code. Do not run `approve`, `attest` or `verify` on the real app and do not write to `approvals/`.
     - Save each report verbatim as `spikes/s5/run-1/gate-report-<n>.json` with the pack digest, the command, and the exit status. Keep passing and failing runs.
+    - Retain full gate diagnostics, not summaries: for every gate run save the complete raw stdout, stderr and exit code, the structured gate report JSON, and every individual diagnostic, unedited, under `spikes/s5/run-1/gates/`. Commit them as produced, before any proposal fix, and link them from `docs/spikes/s5.md`.
     - Gate failures are reported under the label above. If the unedited proposal fails, record each failing gate, example id and key, and do not fix it silently. A suspected wrong attested example is reported to the human and is never edited.
     - Record what the gates do not show: the citation gate proves a quote exists in a snapshot, not that the legal reading is right, and 4 US examples do not cover brackets above the first or the exact deduction boundary.
   - [ ] 8.4 List any human edits in `docs/spikes/s5.md`

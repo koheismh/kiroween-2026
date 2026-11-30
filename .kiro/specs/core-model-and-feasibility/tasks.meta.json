@@ -143,6 +143,30 @@
         "chatSessionId": "sess_1b160b3e-0bc7-489c-8acd-f3e571100242",
         "timestamp": 1795950301716
       }
+    ],
+    "8.1 Section diff between the original and revised US snapshots": [
+      {
+        "executionId": "cf76b612-c88f-4e8b-bb99-81e7ac897130",
+        "chatSessionId": "sess_f6f5f38b-81d1-415d-976d-2f45ee38cb7a",
+        "timestamp": 1796021767909
+      }
+    ],
+    "8.2 A Kiro agent drafts a proposal. Record the prompt and the unedited output.": [
+      {
+        "executionId": "632fa155-e270-44fe-ae3a-af476aa7c821",
+        "chatSessionId": "sess_1b55ff18-f0d8-4ea0-ad80-59e9757a73ec",
+        "timestamp": 1796022416975
+      },
+      {
+        "executionId": "632fa155-e270-44fe-ae3a-af476aa7c821",
+        "chatSessionId": "sess_1b55ff18-f0d8-4ea0-ad80-59e9757a73ec",
+        "timestamp": 1796022839636
+      },
+      {
+        "executionId": "108f379d-64f2-43b1-adbd-a267a291109b",
+        "chatSessionId": "sess_1b55ff18-f0d8-4ea0-ad80-59e9757a73ec",
+        "timestamp": 1796023102714
+      }
     ]
   }
 }
