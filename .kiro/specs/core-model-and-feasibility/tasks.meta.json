@@ -172,6 +172,18 @@
         "chatSessionId": "sess_1b55ff18-f0d8-4ea0-ad80-59e9757a73ec",
         "timestamp": 1796023187315
       }
+    ],
+    "8.3 Run all required gates. Record every failure.": [
+      {
+        "executionId": "f5a3f302-29e6-4e89-a3ac-d6aa54d433ad",
+        "chatSessionId": "sess_d1552105-669b-48da-bba4-52942e27f8e4",
+        "timestamp": 1796023430298
+      },
+      {
+        "executionId": "f5a3f302-29e6-4e89-a3ac-d6aa54d433ad",
+        "chatSessionId": "sess_d1552105-669b-48da-bba4-52942e27f8e4",
+        "timestamp": 1796023725600
+      }
     ]
   }
 }
