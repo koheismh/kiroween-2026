@@ -1,0 +1,26 @@
+{
+  "run": 3,
+  "label": "corrected-candidate",
+  "packFile": "apps/us-tax-estimator/proposals/s5-run-1-corrected/pack.json",
+  "packDigest": "0582b903a1ce02e0c147cb3e0557069edde33d9953b96941565be50a7d308c79",
+  "command": "node spikes/s5/run-gates.ts apps/us-tax-estimator/proposals/s5-run-1-corrected/pack.json spikes/s5/run-1/gates/run-3 corrected-candidate",
+  "exitStatus": 0,
+  "report": {
+    "schemaVersion": 1,
+    "packDigest": "0582b903a1ce02e0c147cb3e0557069edde33d9953b96941565be50a7d308c79",
+    "gates": [
+      {
+        "id": "schema",
+        "status": "pass"
+      },
+      {
+        "id": "citations",
+        "status": "pass"
+      },
+      {
+        "id": "ground-truth",
+        "status": "pass"
+      }
+    ]
+  }
+}
