@@ -1,0 +1,62 @@
+{
+  "generatedBy": "spikes/s5/prepare-crew-fixtures.ts",
+  "repoCommit": "f7bfeb4c634482ed84c29a013ee51b95e0981fda",
+  "evidenceDirtyAtGeneration": false,
+  "runs": [
+    {
+      "run": 1,
+      "label": "unedited proposal",
+      "packPath": "apps/us-tax-estimator/proposals/s5-run-1/pack.json",
+      "reportPath": "spikes/s5/run-1/gates/run-1/report.json",
+      "computedPackDigest": "fa40f1166e006a201a19fecf88b667e59ab2b88feac21bd3cb333c4e7d6210c3",
+      "reportPackDigest": "fa40f1166e006a201a19fecf88b667e59ab2b88feac21bd3cb333c4e7d6210c3",
+      "digestMatches": true,
+      "reportFileSha256": "de2811a290b2bdc2b892c3f361240419d60b78231475779972bba2b7afc5db26",
+      "checkGateReport": {
+        "ok": false,
+        "failures": [
+          {
+            "kind": "failed",
+            "gateIds": [
+              "citations"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "label": "baseline control (deliberate negative test)",
+      "packPath": "spikes/s5/run-1/baseline-pack.json",
+      "reportPath": "spikes/s5/run-1/gates/run-2/report.json",
+      "computedPackDigest": "7373bf994d6edb6921582abd3a7aa61414bd5ef956f8624a4d48699828fbe0aa",
+      "reportPackDigest": "7373bf994d6edb6921582abd3a7aa61414bd5ef956f8624a4d48699828fbe0aa",
+      "digestMatches": true,
+      "reportFileSha256": "388fd9c039e9707ee6c54d82b557248b92154b9515960ff4c355810a83f76e50",
+      "checkGateReport": {
+        "ok": false,
+        "failures": [
+          {
+            "kind": "failed",
+            "gateIds": [
+              "ground-truth"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run": 3,
+      "label": "corrected candidate (human-directed repair, not a pass for the unedited proposal)",
+      "packPath": "apps/us-tax-estimator/proposals/s5-run-1-corrected/pack.json",
+      "reportPath": "spikes/s5/run-1/gates/run-3/report.json",
+      "computedPackDigest": "0582b903a1ce02e0c147cb3e0557069edde33d9953b96941565be50a7d308c79",
+      "reportPackDigest": "0582b903a1ce02e0c147cb3e0557069edde33d9953b96941565be50a7d308c79",
+      "digestMatches": true,
+      "reportFileSha256": "6daf28c80b273ede1699be43ff29743fa83a496f1ac3a417d64968ba64391233",
+      "checkGateReport": {
+        "ok": true
+      }
+    }
+  ]
+}
