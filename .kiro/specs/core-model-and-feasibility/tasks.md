@@ -60,7 +60,7 @@ Status as of 2026-11-24 (JST): tasks 1 to 4 done. Checkpoint 1 closed (continue 
   - [x] 6.6 **Human:** run `keygen` and keep the passphrase private. Runs after 6.7. `keygen` prints the key id. Pin it in `apps/<app>/trust-anchor.json`, review that file in a commit, and record the id out of band (for example a password manager entry).
   - _Requirements: R5, R8_
 
-- [ ] 7. Ground-truth protection and hooks (box: 1.5 h; depends on 6) - not started
+- [x] 7. Ground-truth protection and hooks (box: 1.5 h; depends on 6) - not started
   - [x] 7.1 `attest` and the ground-truth gate against `ground-truth.lock`
   - [x] 7.2 PreToolUse hook that asks before agent writes to `**/ground-truth/**` and `**/approvals/**`
   - [x] 7.2.1 Fix the ground-truth schema: allow nested array and object facts (integers, strings, booleans, null; no floats) as used by the JP rule pack, and reject empty `expected` outputs. Add regression tests using both apps' input formats (US flat facts, JP array/object facts), including rejection cases. Temp directories or in-memory data only; no real ground truth, no `attest` on real apps.
@@ -74,7 +74,7 @@ Status as of 2026-11-24 (JST): tasks 1 to 4 done. Checkpoint 1 closed (continue 
     - Run the real packs against the real attested examples read-only. Record every mismatch in `docs/spikes/s1.md` or `docs/spikes/s3.md` and fix the rule pack or the evaluator, never the attested example. A suspected wrong example is reported to the human, who decides. Agents must not edit `ground-truth/`, its lock, or `approvals/`, and must not run `attest` or `approve`.
     - Record what was not verified, including boundary cases the 14 examples do not cover.
     - Task 7.5 reuses this gate for approval.
-  - [ ] 7.5 Gate recomputation before approval: `approve` recomputes the schema, citations, and ground-truth gates itself from the pack, source snapshots, and attested ground truth. It must not read or trust a stored `gate-report.json`. The report is an output of that run, bound to the pack digest. `verifyApproval` keeps its stored-report check as tamper evidence only. _Requirements: R5.5, R5.8, R6_
+  - [x] 7.5 Gate recomputation before approval: `approve` recomputes the schema, citations, and ground-truth gates itself from the pack, source snapshots, and attested ground truth. It must not read or trust a stored `gate-report.json`. The report is an output of that run, bound to the pack digest. `verifyApproval` keeps its stored-report check as tamper evidence only. _Requirements: R5.5, R5.8, R6_
     - The ground-truth gate in `approve` is a fresh call to `checkGroundTruthAgainstPack` (task 7.4) with the pack being approved. It is never skipped, cached, or replaced by a stored result.
     - Lock validation and example evaluation use the same parsed ground-truth snapshot, read once per run. Refactor `checkGroundTruth` and `checkGroundTruthAgainstPack` so the directory is not read twice (no check-then-read gap between the digest that is locked and the examples that are evaluated).
     - `approve` refuses when any of the schema, citation, or ground-truth gates fails, and writes nothing. The failure output names the gate and, for ground truth, the example id and key.
@@ -82,14 +82,28 @@ Status as of 2026-11-24 (JST): tasks 1 to 4 done. Checkpoint 1 closed (continue 
     - Do not run `approve` on the real apps. Task 7.5 is not executed until the developer starts it.
   - _Requirements: R6_
 
-- [ ] 8. S5: Agent-drafted proposal from a real diff (box: 2 h; depends on 5, 6, 7) - not started
+- [ ] 8. S5: Agent-drafted proposal from a real diff (box: 2 h; depends on 5, 6, 7) - not started. Not executed until the developer starts it.
+  - Scope: the 2025 US standard deduction revision only. Original snapshot `us-irb-2024-45` (Rev. Proc. 2024-40, single filer $15,000) and revised snapshot `us-irb-2025-45` (Rev. Proc. 2025-32 section 2 / OBBBA section 70102, single filer $15,750). Do not use 2026 tax-year amounts, even though the revised snapshot also contains them. Anything about 2026 is out of scope and is not reported as a finding.
+  - Independence: the agent must not see the existing revised rule. The repo pack (`apps/us-tax-estimator/rules/pack.json`) already holds the $15,750 version, `ground-truth/` and `ground-truth-candidates/` hold expected values, and `docs/spikes/s1.md` describes the revision. The agent receives only: the section diff, a baseline pack, the pack schema, and the proposal format. The baseline pack is derived mechanically from the repo pack by dropping every version with `knownFrom` after the original snapshot's publication date (script committed, output hash recorded). Record which files the agent read (tool-call list) and flag any read of a forbidden path as a contaminated run.
+  - Evidence rule: every artifact below is committed as produced, before any edit, and later edits are separate commits so `git diff <unedited-commit>..HEAD` reproduces the human changes. Nothing is rewritten or re-run silently; a re-run gets a new numbered directory.
+  - Failure labels: each recorded failure is tagged `genuine` (the agent's proposal or a gate was wrong, or a tool broke) or `deliberate negative test` (a case built to prove a gate refuses, for example a proposal with a wrong value or a mangled quote). Negative tests use temp copies and a labelled fixture, never the agent's real proposal files, and are never counted as a verdict on the agent.
   - [ ] 8.1 Section diff between the original and revised US snapshots
+    - A committed script (`spikes/s5/diff.ts`, throwaway) takes the two snapshot directories, verifies each against its `meta.json` sha256 through the shared loader, splits the extracted text into sections, and writes `spikes/s5/run-1/diff.json` and `diff.md`. Output includes both sha256 values, section keys, and the verbatim changed passages in the original English. Restrict the diff input to the standard-deduction sections (`.08` OBBBA section 70102 and the section 3 table for 2025); record how the sections were chosen and any section skipped.
+    - Record the exact command line and the tool versions. Running the script twice must give byte-identical output (verify and record).
   - [ ] 8.2 A Kiro agent drafts a proposal. Record the prompt and the unedited output.
+    - Save the exact prompt text the agent received as `spikes/s5/run-1/prompt.md`, with the list of context files and their sha256. Run the agent in a fresh session, as a distinct agent invocation, with no pack, ground-truth or spec-note context beyond the allowed inputs.
+    - Proposal format: a candidate `pack.json` (complete, schema-valid) and `notes.md` listing each change with the verbatim quote and its snapshot id. Written to `apps/us-tax-estimator/proposals/s5-run-1/`. The agent does not add or change ground truth and does not touch `ground-truth/`, `approvals/` or the real `rules/pack.json`.
+    - Commit the agent's output unedited as its own commit and record the commit hash in `docs/spikes/s5.md`. Also save the agent's final chat response verbatim as `spikes/s5/run-1/agent-response.md`.
   - [ ] 8.3 Run all required gates. Record every failure.
+    - Build a temp app directory (candidate pack, both source snapshots, the real attested `ground-truth/` read-only copy) and run `runGates` on it with the shared code. Do not run `approve`, `attest` or `verify` on the real app and do not write to `approvals/`.
+    - Save each report verbatim as `spikes/s5/run-1/gate-report-<n>.json` with the pack digest, the command, and the exit status. Keep passing and failing runs.
+    - Gate failures are reported under the label above. If the unedited proposal fails, record each failing gate, example id and key, and do not fix it silently. A suspected wrong attested example is reported to the human and is never edited.
+    - Record what the gates do not show: the citation gate proves a quote exists in a snapshot, not that the legal reading is right, and 4 US examples do not cover brackets above the first or the exact deduction boundary.
   - [ ] 8.4 List any human edits in `docs/spikes/s5.md`
+    - `docs/spikes/s5.md` holds: the verdict (S5 pass, partial, or fallback "Kiro drafts, human edits"), the commit hashes for diff, prompt, unedited proposal, each gate report, each human edit (with `git diff` command), failures labelled genuine or deliberate negative test, files the agent read, and what was not verified.
+    - If the agent output needed any edit to pass, S5 is not a pass for the unedited proposal. State this plainly.
   - [ ] 8.5 Later, before the Crew reviewer reads real reports: align the Crew sample gate-report with `GateReport` (see the open finding in `docs/decisions.md`, 2026-11-25). Not started.
   - _Requirements: R8_
-
 
 - [ ] 9. Checkpoint 2 (box: 30 min)
   - [ ] 9.1 Summarize all verdicts and fallbacks in `docs/decisions.md`
