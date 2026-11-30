@@ -1,0 +1,1 @@
+citations: incomeTaxCents@2025: QUOTE_NOT_FOUND for ".01 Tax Rate Tables . For taxable years "

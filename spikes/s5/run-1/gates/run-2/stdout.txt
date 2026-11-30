@@ -1,0 +1,4 @@
+ground-truth: example US-02: key incomeTaxCents expected 387150, rule pack gave 396150
+ground-truth: example US-02: key standardDeductionCents expected 1575000, rule pack gave 1500000
+ground-truth: example US-04: key incomeTaxCents expected 0, rule pack gave 5000
+ground-truth: example US-04: key standardDeductionCents expected 1575000, rule pack gave 1500000

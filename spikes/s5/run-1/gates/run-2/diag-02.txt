@@ -1,0 +1,1 @@
+ground-truth: example US-02: key standardDeductionCents expected 1575000, rule pack gave 1500000

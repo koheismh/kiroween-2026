@@ -1,0 +1,27 @@
+{
+  "run": 2,
+  "label": "control-baseline-pack",
+  "packFile": "spikes/s5/run-1/baseline-pack.json",
+  "packDigest": "7373bf994d6edb6921582abd3a7aa61414bd5ef956f8624a4d48699828fbe0aa",
+  "command": "node spikes/s5/run-gates.ts spikes/s5/run-1/baseline-pack.json spikes/s5/run-1/gates/run-2 control-baseline-pack",
+  "exitStatus": 1,
+  "report": {
+    "schemaVersion": 1,
+    "packDigest": "7373bf994d6edb6921582abd3a7aa61414bd5ef956f8624a4d48699828fbe0aa",
+    "gates": [
+      {
+        "id": "schema",
+        "status": "pass"
+      },
+      {
+        "id": "citations",
+        "status": "pass"
+      },
+      {
+        "id": "ground-truth",
+        "status": "fail",
+        "message": "example US-02: key incomeTaxCents expected 387150, rule pack gave 396150 (+3 more)"
+      }
+    ]
+  }
+}

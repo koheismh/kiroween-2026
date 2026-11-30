@@ -1,0 +1,1 @@
+ground-truth: example US-02: key incomeTaxCents expected 387150, rule pack gave 396150

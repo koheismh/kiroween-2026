@@ -1,0 +1,27 @@
+{
+  "run": 1,
+  "label": "unedited-proposal",
+  "packFile": "apps/us-tax-estimator/proposals/s5-run-1/pack.json",
+  "packDigest": "fa40f1166e006a201a19fecf88b667e59ab2b88feac21bd3cb333c4e7d6210c3",
+  "command": "node spikes/s5/run-gates.ts apps/us-tax-estimator/proposals/s5-run-1/pack.json spikes/s5/run-1/gates/run-1 unedited-proposal",
+  "exitStatus": 1,
+  "report": {
+    "schemaVersion": 1,
+    "packDigest": "fa40f1166e006a201a19fecf88b667e59ab2b88feac21bd3cb333c4e7d6210c3",
+    "gates": [
+      {
+        "id": "schema",
+        "status": "pass"
+      },
+      {
+        "id": "citations",
+        "status": "fail",
+        "message": "standardDeductionCents@2025-original: QUOTE_NOT_FOUND for \"(1) In general . For taxable years begin\" (+3 more)"
+      },
+      {
+        "id": "ground-truth",
+        "status": "pass"
+      }
+    ]
+  }
+}
