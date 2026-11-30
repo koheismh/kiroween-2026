@@ -1,4 +1,4 @@
-# Tasks: Core Model and Feasibility Spikes
+﻿# Tasks: Core Model and Feasibility Spikes
 
 Time boxes are hard limits. At the limit, stop, record the result in `docs/spikes/<id>.md`, and report GO, GO-WITH-FALLBACK, or NO-GO. Do not extend a box without approval. Commit and push after each numbered task (see git-workflow steering).
 
@@ -101,7 +101,7 @@ Status as of 2026-11-24 (JST): tasks 1 to 4 done. Checkpoint 1 closed (continue 
     - Gate failures are reported under the label above. If the unedited proposal fails, record each failing gate, example id and key, and do not fix it silently. A suspected wrong attested example is reported to the human and is never edited.
     - Record what the gates do not show: the citation gate proves a quote exists in a snapshot, not that the legal reading is right, and 4 US examples do not cover brackets above the first or the exact deduction boundary.
     - Result (done, commits d4e8b90 and cfba6b0): run 1 on the unedited proposal fails the citations gate (4 genuine QUOTE_NOT_FOUND diagnostics on baseline versions standardDeductionCents@2025-original and incomeTaxCents@2025, caused by an en dash corrupted to mojibake in a PowerShell read); schema and ground-truth pass. Run 2 is the baseline control (deliberate negative test; US-02 and US-04 fail as expected). The original proposal and runs 1 and 2 stay as failed evidence and are never overwritten.
-  - [ ] 8.4 List any human edits in `docs/spikes/s5.md`
+  - [x] 8.4 List any human edits in `docs/spikes/s5.md`
     - `docs/spikes/s5.md` holds: the verdict (S5 pass, partial, or fallback "Kiro drafts, human edits"), the commit hashes for diff, prompt, unedited proposal, each gate report, each human edit (with `git diff` command), failures labelled genuine or deliberate negative test, files the agent read, and what was not verified.
     - If the agent output needed any edit to pass, S5 is not a pass for the unedited proposal. State this plainly.
     - Human-directed, agent-executed repair (planned, not yet executed): the human directed it, the agent executes it. Restore only the four corrupted baseline citation quotes (the two on standardDeductionCents@2025-original and the two on incomeTaxCents@2025) to byte-identical text from the baseline pack / snapshot. Change nothing else: not the agent's new revised version, values, dates, or knownFrom.
@@ -111,6 +111,7 @@ Status as of 2026-11-24 (JST): tasks 1 to 4 done. Checkpoint 1 closed (continue 
     - Record the original proposal as FAILED in docs/spikes/s5.md even if the corrected candidate passes. The verdict must not count run 3 as a pass for the unedited proposal.
     - Open review question (unresolved, do not resolve here): the agent's inferred knownFrom date for standardDeductionCents@2025-revised-obbba. List it under what was not verified and leave it for human review.
     - Describe the repair as human-directed and agent-executed in the record. Do not describe it as an agent self-correction.
+    - Result (done, commits 4b7fe08 and 9448ff1): four quotes restored, run 3 passes all gates. Verdict: partial, fallback "Kiro drafts, human edits". The unedited proposal stays FAILED. See Entry 5 in docs/spikes/s5.md.
   - [ ] 8.5 Later, before the Crew reviewer reads real reports: align the Crew sample gate-report with `GateReport` (see the open finding in `docs/decisions.md`, 2026-11-25). Not started.
   - _Requirements: R8_
 
