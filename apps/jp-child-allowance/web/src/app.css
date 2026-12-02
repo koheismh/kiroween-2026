@@ -1,0 +1,31 @@
+/* JP app styles. Builds on @shared/base.css. Readable at 360 px. */
+.layout { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 60rem) {
+  .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); }
+  .side { position: sticky; top: var(--space-4); }
+}
+
+.result { border-top: 4px solid var(--c-primary); }
+.result h2 { margin-top: 0; }
+.metric + .metric { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--c-border); }
+.metric-label { color: var(--c-muted); font-size: 0.9rem; font-weight: 600; }
+.metric-value { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.metric-value.big { font-size: 2.4rem; line-height: 1.1; color: var(--c-primary-dark); }
+.metric-per { font-size: 0.9rem; font-weight: 400; color: var(--c-muted); }
+
+.reasons { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
+.reasons li + li { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid #e8cf94; }
+
+.approval-line { margin: var(--space-4) 0 0; font-size: 0.85rem; font-weight: 600; }
+.approval-line.ok { color: var(--c-ok); }
+.approval-line.warn { color: var(--c-warn); }
+.approval-line.danger { color: var(--c-danger); }
+
+.replay { background: var(--c-primary-soft); border-radius: var(--radius); padding: var(--space-3); }
+.child { border-top: 1px solid var(--c-border); padding-top: var(--space-3); margin-bottom: var(--space-3); }
+.child:first-of-type { border-top: 0; padding-top: 0; }
+.field.check label { font-weight: 500; display: flex; align-items: flex-start; }
+.field.check input { margin-top: 0.3rem; }
+.field-error { color: var(--c-danger); font-size: 0.85rem; margin: var(--space-1) 0 0; }
+input[aria-invalid="true"] { border-color: var(--c-danger); }
+button[disabled] { opacity: 0.5; cursor: not-allowed; }

@@ -1,23 +1,260 @@
-// Placeholder (lane C replaces the content). Renders the generated site data.
+// JP household editor. Evaluates in the browser with the core's pure evaluator on the embedded pack.
 import { render } from "preact";
+import { useMemo, useState } from "preact/hooks";
 import siteData from "virtual:site-data";
 import "@shared/base.css";
+import "./app.css";
 import { ApprovalBadge, BuildBanner, Disclaimer, SiteHeader } from "@shared/components.tsx";
-import { FACT_INPUTS } from "./facts.ts";
+import { approvalLabel } from "@shared/labels.ts";
+import { DEFAULT_FORM, evaluateForm, FIELD_PATH, reasonsAt } from "./view-model.ts";
+import type { FormState, ResultView } from "./view-model.ts";
+
+const period = siteData.pack.scope.period;
+const MAX_CHILDREN = (() => {
+  const c = siteData.pack.scope.facts["children"];
+  return c && c.type === "array" ? c.maxItems : 6;
+})();
+const DEP = (() => {
+  const d = siteData.pack.scope.facts["dependents"];
+  return d && d.type === "integer" ? { min: d.min ?? 0, max: d.max ?? 5 } : { min: 0, max: 5 };
+})();
+const monthOf = (d: string | undefined) => (d ? d.slice(0, 7) : undefined);
+
+function FieldErrors({ view, path }: { view: ResultView; path: string }) {
+  const rs = reasonsAt(view, path);
+  if (rs.length === 0) return null;
+  return (
+    <p class="field-error" id={`err-${path.replace(/\W+/g, "-")}`}>
+      {rs.map((r) => r.title).join(" ")}
+    </p>
+  );
+}
+const errId = (view: ResultView, path: string) => (reasonsAt(view, path).length ? `err-${path.replace(/\W+/g, "-")}` : undefined);
+
+function ResultCard({ view }: { view: ResultView }) {
+  const label = approvalLabel(siteData.approval);
+  return (
+    <section class="card result" aria-live="polite" aria-labelledby="result-h">
+      <h2 id="result-h">Result</h2>
+      {view.kind === "ok" ? (
+        <>
+          {view.outputs.map((o) => (
+            <div class="metric" key={o.id}>
+              <div class="metric-label">{o.label}</div>
+              <div class={o.id === "monthlyAllowanceYen" ? "metric-value big" : "metric-value"}>
+                {o.display} <span class="metric-per">{o.per}</span>
+              </div>
+            </div>
+          ))}
+        </>
+      ) : (
+        <div class="notice warn" role="alert">
+          <strong>No number is shown.</strong>
+          <ul class="reasons">
+            {view.reasons.map((r, i) => (
+              <li key={i}>
+                <div>
+                  <span class="badge warn">{r.code}</span> <strong>{r.title}</strong>
+                </div>
+                <div class="small">{r.explanation}</div>
+                <div class="small muted">
+                  {r.path ? <code>{r.path}</code> : null} {r.detail}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <p class={`approval-line ${label.tone}`}>{label.text}</p>
+    </section>
+  );
+}
+
+function Trace({ view }: { view: ResultView }) {
+  if (view.kind !== "ok") return null;
+  return (
+    <section class="card" aria-labelledby="trace-h">
+      <h2 id="trace-h">Trace: rule versions used</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rule</th>
+              <th>Version</th>
+              <th>Known from</th>
+              <th>Basis</th>
+              <th class="num">Citations</th>
+            </tr>
+          </thead>
+          <tbody>
+            {view.trace.map((t, i) => (
+              <tr key={i}>
+                <td>
+                  <code>{t.ruleId}</code>
+                </td>
+                <td>{t.versionId}</td>
+                <td>{t.knownFrom}</td>
+                <td>{t.knownFromBasis}</td>
+                <td class="num">{t.citationCount}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">"snapshot-upper-bound" means the date is the date of the saved official page, not proof of the earliest publication.</p>
+    </section>
+  );
+}
 
 function App() {
+  const [form, setForm] = useState<FormState>(DEFAULT_FORM);
+  const { view } = useMemo(() => evaluateForm(siteData.pack, siteData.outputs, form), [form]);
+  const set = (patch: Partial<FormState>) => setForm((f) => ({ ...f, ...patch }));
+  const setChild = (i: number, patch: Partial<FormState["children"][number]>) =>
+    setForm((f) => ({ ...f, children: f.children.map((c, j) => (j === i ? { ...c, ...patch } : c)) }));
+
   return (
     <>
       <BuildBanner mode={siteData.buildMode} />
-      <SiteHeader title="JP child allowance" />
+      <SiteHeader title="Japan child allowance" />
       <main class="container stack">
-        <h1>Japan child allowance estimator</h1>
-        <p>
-          <ApprovalBadge approval={siteData.approval} />
-        </p>
-        <p class="muted">
-          Placeholder. Pack digest {siteData.packDigest}. Rule versions: {siteData.pack.rules.length}. Fact inputs: {FACT_INPUTS.length}.
-        </p>
+        <div>
+          <h1>Japan child allowance estimator</h1>
+          <p class="muted">
+            Monthly child allowance (jidō teate) for one household, before and after the October 2024 reform. Change any input and the result updates.
+          </p>
+          <p class="row">
+            <ApprovalBadge approval={siteData.approval} />
+            <span class="badge info">{siteData.buildMode === "development" ? "Development build" : "Release build"}</span>
+          </p>
+        </div>
+
+        <div class="layout">
+          <form class="stack" onSubmit={(e) => e.preventDefault()} aria-label="Household">
+            <fieldset>
+              <legend>Payment month and rules</legend>
+              <div class="field">
+                <label for="period">Payment month</label>
+                <input
+                  id="period"
+                  type="month"
+                  value={form.periodMonth}
+                  min={monthOf(period?.min)}
+                  max={monthOf(period?.max)}
+                  aria-describedby={`hint-period ${errId(view, FIELD_PATH.period) ?? ""}`.trim()}
+                  aria-invalid={reasonsAt(view, FIELD_PATH.period).length > 0}
+                  onInput={(e) => set({ periodMonth: e.currentTarget.value })}
+                />
+                <div class="hint" id="hint-period">
+                  Supported: {monthOf(period?.min)} to {monthOf(period?.max)}. Age is measured on the 1st of this month.
+                </div>
+                <FieldErrors view={view} path={FIELD_PATH.period} />
+              </div>
+              <div class="field replay">
+                <label for="known">As known on (historical replay)</label>
+                <input
+                  id="known"
+                  type="date"
+                  value={form.knowledgeDate}
+                  aria-describedby={`hint-known ${errId(view, FIELD_PATH.knowledge) ?? ""}`.trim()}
+                  aria-invalid={reasonsAt(view, FIELD_PATH.knowledge).length > 0}
+                  onInput={(e) => set({ knowledgeDate: e.currentTarget.value })}
+                />
+                <div class="hint" id="hint-known">
+                  Historical replay: uses only the rules that were published on this date, from saved official snapshots. It is not live detection.
+                </div>
+                <FieldErrors view={view} path={FIELD_PATH.knowledge} />
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Household</legend>
+              <div class="field">
+                <label for="income">Recipient income (yen per year)</label>
+                <input
+                  id="income"
+                  type="text"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  value={form.recipientIncomeYen}
+                  aria-describedby={`hint-income ${errId(view, FIELD_PATH.income) ?? ""}`.trim()}
+                  aria-invalid={reasonsAt(view, FIELD_PATH.income).length > 0}
+                  onInput={(e) => set({ recipientIncomeYen: e.currentTarget.value })}
+                />
+                <div class="hint" id="hint-income">The income figure used in the official limit table. Whole yen.</div>
+                <FieldErrors view={view} path={FIELD_PATH.income} />
+              </div>
+              <div class="field">
+                <label for="deps">Dependents for the income limit</label>
+                <select
+                  id="deps"
+                  value={form.dependents}
+                  aria-describedby={`hint-deps ${errId(view, FIELD_PATH.dependents) ?? ""}`.trim()}
+                  onChange={(e) => set({ dependents: e.currentTarget.value })}
+                >
+                  {Array.from({ length: DEP.max - DEP.min + 1 }, (_, i) => DEP.min + i).map((n) => (
+                    <option key={n} value={String(n)}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+                <div class="hint" id="hint-deps">Spouse and dependents counted in the official table, 0 to {DEP.max}.</div>
+                <FieldErrors view={view} path={FIELD_PATH.dependents} />
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Children</legend>
+              {form.children.length === 0 ? <p class="muted">No children added.</p> : null}
+              {form.children.map((c, i) => (
+                <div class="child" key={i}>
+                  <h3>Child {i + 1}</h3>
+                  <div class="field">
+                    <label for={`birth-${i}`}>Birth date</label>
+                    <input
+                      id={`birth-${i}`}
+                      type="date"
+                      value={c.birthDate}
+                      aria-describedby={errId(view, FIELD_PATH.birth(i))}
+                      aria-invalid={reasonsAt(view, FIELD_PATH.birth(i)).length > 0}
+                      onInput={(e) => setChild(i, { birthDate: e.currentTarget.value })}
+                    />
+                    <FieldErrors view={view} path={FIELD_PATH.birth(i)} />
+                  </div>
+                  <div class="field check">
+                    <label for={`sup-${i}`}>
+                      <input id={`sup-${i}`} type="checkbox" checked={c.supported} onChange={(e) => setChild(i, { supported: e.currentTarget.checked })} />
+                      Aged 18 to 22 and financially supported
+                    </label>
+                    <div class="hint">Counts this child toward the "third child or later" step from October 2024.</div>
+                  </div>
+                  <button type="button" class="btn secondary" onClick={() => setForm((f) => ({ ...f, children: f.children.filter((_, j) => j !== i) }))}>
+                    Remove child {i + 1}
+                  </button>
+                </div>
+              ))}
+              <FieldErrors view={view} path="children" />
+              <button
+                type="button"
+                class="btn secondary"
+                disabled={form.children.length >= MAX_CHILDREN}
+                onClick={() => setForm((f) => ({ ...f, children: [...f.children, { birthDate: "", supported: false }] }))}
+              >
+                Add a child
+              </button>
+              {form.children.length >= MAX_CHILDREN ? <span class="small muted"> Up to {MAX_CHILDREN} children.</span> : null}
+            </fieldset>
+          </form>
+
+          <div class="stack side">
+            <ResultCard view={view} />
+            <div class="notice small">
+              <strong>Period:</strong> {form.periodMonth || "none"} &middot; <strong>As known on:</strong> {form.knowledgeDate || "none"} (historical replay)
+            </div>
+            <Trace view={view} />
+          </div>
+        </div>
+
         <Disclaimer />
       </main>
     </>
