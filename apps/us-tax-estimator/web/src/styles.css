@@ -1,0 +1,52 @@
+/* US estimator: ledger look. Teal accent, serif headings, two-pane layout from 56rem.
+   Shares only the tokens in site/shared/base.css. */
+:root {
+  --c-bg: #f3f6f4;
+  --c-primary: #0b6b5f;
+  --c-primary-dark: #07514a;
+  --c-primary-soft: #dff1ed;
+  --font-serif: Georgia, "Times New Roman", serif;
+}
+
+h1, h2, h3 { font-family: var(--font-serif); letter-spacing: -0.01em; }
+
+.us-hero {
+  background: linear-gradient(135deg, #0b6b5f 0%, #0d4f56 100%);
+  color: #fff;
+}
+.us-hero .container { padding-top: var(--space-5); padding-bottom: var(--space-5); }
+.us-hero h1 { margin-bottom: var(--space-2); }
+.us-hero p { margin: 0; max-width: 40rem; opacity: 0.92; }
+.us-hero .badge { background: rgb(255 255 255 / 16%); color: #fff; border-color: rgb(255 255 255 / 35%); }
+
+.us-layout { display: grid; gap: var(--space-4); align-items: start; }
+@media (min-width: 56rem) {
+  .us-layout { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  .us-result { position: sticky; top: var(--space-4); }
+}
+
+.dollar-field { position: relative; }
+.dollar-field .prefix {
+  position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%);
+  color: var(--c-muted); pointer-events: none;
+}
+.dollar-field input { padding-left: 1.75rem; font-variant-numeric: tabular-nums; font-size: 1.15rem; }
+
+.check { display: flex; align-items: center; font-weight: 500; min-height: 2.75rem; }
+.check input { flex: none; }
+.check label { margin: 0; font-weight: 500; }
+
+.replay { border: 1px dashed var(--c-primary); border-radius: var(--radius); padding: var(--space-3); background: var(--c-primary-soft); }
+.replay legend { color: var(--c-primary-dark); }
+
+.ledger { width: 100%; }
+.ledger th { text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.75rem; }
+.ledger .amount { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; white-space: nowrap; }
+.ledger tr.total td { border-top: 2px solid var(--c-text); }
+
+.unsupported-list { margin: 0; padding-left: 1.2rem; }
+.unsupported-list li + li { margin-top: var(--space-2); }
+.none-shown { font-family: var(--font-serif); font-size: 1.3rem; }
+
+.trace td.mono { white-space: nowrap; }
+.result-meta { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
