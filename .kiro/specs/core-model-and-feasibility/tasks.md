@@ -129,5 +129,5 @@ Status as of 2026-11-24 (JST): tasks 1 to 4 done. Checkpoint 1 closed (continue 
   - _Requirements: R8_
 
 - [ ] 9. Checkpoint 2 (box: 30 min)
-  - [ ] 9.1 Summarize all verdicts and fallbacks in `docs/decisions.md`
+  - [x] 9.1 Summarize all verdicts and fallbacks in `docs/decisions.md`
   - [ ] 9.2 Developer decides next steps. Draft the next spec (apps, workflow, impact report) only after this decision.

@@ -210,6 +210,18 @@
         "chatSessionId": "sess_dfbc6a3d-98e1-45af-b4ad-8d1fa58d19d7",
         "timestamp": 1796055221102
       }
+    ],
+    "9.1 Summarize all verdicts and fallbacks in `docs/decisions.md`": [
+      {
+        "executionId": "73980b11-0d20-4d38-b63f-e290328f7497",
+        "chatSessionId": "sess_80a12b97-3b9e-424d-ac6c-f835c4f717e8",
+        "timestamp": 1796217686787
+      },
+      {
+        "executionId": "73980b11-0d20-4d38-b63f-e290328f7497",
+        "chatSessionId": "sess_80a12b97-3b9e-424d-ac6c-f835c4f717e8",
+        "timestamp": 1796217797514
+      }
     ]
   }
 }
