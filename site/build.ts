@@ -9,8 +9,8 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
 import { canonicalDigest } from "@changeling/core/dist/node/signing.js";
-import type { AppSiteData, BuildMode, OutputMeta, RulePack } from "@changeling/core";
-import { checkApproval, type AppRoot } from "./build/approval.ts";
+import type { AppSiteData, BuildMode, OutputMeta } from "@changeling/core";
+import { checkApproval, formatRefusal, releaseFailures, type AppRoot } from "./build/approval.ts";
 import { buildEvidence } from "./build/evidence.ts";
 import { buildImpact } from "./build/impact.ts";
 
@@ -39,11 +39,21 @@ function gitCommit(): string {
 async function main(): Promise<void> {
   const { mode, dataOnly } = parseArgs(process.argv.slice(2));
   const commit = gitCommit();
+  const roots: AppRoot[] = APP_IDS.map((appId) => ({ appId, dir: resolve(ROOT, "apps", appId) }));
+  // Approval first: pack and approval inputs are read once, and a release refuses before any other work.
+  const checked = await Promise.all(roots.map((r) => checkApproval(r)));
+  if (mode === "release") {
+    const statuses = roots.map((r, i) => ({ appId: r.appId, approval: checked[i]!.approval }));
+    if (releaseFailures(statuses).length > 0) {
+      console.error(formatRefusal(statuses));
+      process.exit(1);
+    }
+  }
+
   const apps: AppSiteData[] = [];
-  for (const appId of APP_IDS) {
-    const app: AppRoot = { appId, dir: resolve(ROOT, "apps", appId) };
-    const approval = await checkApproval(app);
-    const pack = JSON.parse(readFileSync(resolve(app.dir, "rules", "pack.json"), "utf8")) as RulePack;
+  for (const [i, app] of roots.entries()) {
+    const { appId } = app;
+    const { approval, pack } = checked[i]!;
     const digest = canonicalDigest(pack);
     const outputs = JSON.parse(readFileSync(resolve(app.dir, "outputs.json"), "utf8")) as Record<string, OutputMeta>;
     apps.push({
@@ -57,18 +67,6 @@ async function main(): Promise<void> {
       impact: await buildImpact(app),
       builtFrom: { commit },
     });
-  }
-
-  if (mode === "release") {
-    const failing = apps.filter((a) => a.approval.status !== "verified");
-    if (failing.length > 0) {
-      console.error("Release build refused. Both apps must be verified:");
-      for (const a of apps) {
-        const code = a.approval.code ? ` (${a.approval.code})` : "";
-        console.error(`  ${a.appId}: ${a.approval.status}${code}`);
-      }
-      process.exit(1);
-    }
   }
 
   rmSync(GENERATED, { recursive: true, force: true });
@@ -89,8 +87,13 @@ async function main(): Promise<void> {
       out: resolve(outDir, id),
     })),
   ];
-  for (const p of projects) {
-    await build({ configFile: p.config, logLevel: "warn", build: { outDir: p.out, emptyOutDir: false } });
+  try {
+    for (const p of projects) {
+      await build({ configFile: p.config, logLevel: "warn", build: { outDir: p.out, emptyOutDir: false } });
+    }
+  } catch (e) {
+    if (mode === "release") rmSync(outDir, { recursive: true, force: true }); // leave no release output
+    throw e;
   }
   if (mode === "release") {
     if (!existsSync(outDir)) throw new Error("release output missing");
