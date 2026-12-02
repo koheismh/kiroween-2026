@@ -1,1 +1,45 @@
-{}
+{
+  "standardDeductionCents@2025-original#0": {
+    "translation": "not applicable, source is English",
+    "interpretation": "Introduces the 2025 standard deduction amounts from Rev. Proc. 2024-40 (IRB 2024-45), the version known before the July 2025 law.",
+    "unresolved": [
+      "The knownFrom date 2024-11-04 (basis: publication) appears to be the Monday of Internal Revenue Bulletin week 45. The exact release date was not checked against a source text."
+    ]
+  },
+  "standardDeductionCents@2025-original#1": {
+    "translation": "not applicable, source is English",
+    "interpretation": "The $15,000 line for unmarried individuals is read as the single-filer standard deduction (1,500,000 cents).",
+    "unresolved": []
+  },
+  "standardDeductionCents@2025-revised#0": {
+    "translation": "not applicable, source is English",
+    "interpretation": "Rev. Proc. 2025-32 (IRB 2025-45) restates the 2025 standard deduction amounts as amended by the 2025 act (OBBBA).",
+    "unresolved": []
+  },
+  "standardDeductionCents@2025-revised#1": {
+    "translation": "not applicable, source is English",
+    "interpretation": "The $15,750 line for unmarried individuals is read as the single-filer standard deduction (1,575,000 cents).",
+    "unresolved": []
+  },
+  "standardDeductionCents@2025-revised#2": {
+    "translation": "not applicable, source is English",
+    "interpretation": "The quoted enactment date, July 4, 2025, is used as the date this version became knowable (knownFrom 2025-07-04, basis: enactment).",
+    "unresolved": [
+      "Whether the revised amount was widely known on exactly 2025-07-04 is an assumption of the pack. Before the act, the original version applies in a replay."
+    ]
+  },
+  "incomeTaxCents@2025#0": {
+    "translation": "not applicable, source is English",
+    "interpretation": "The 2025 tax rate tables under section 1 are taken from the 2024-45 bulletin. The 2025-45 bulletin was not used for the rate table.",
+    "unresolved": [
+      "Whether the rate tables are unchanged in the later bulletin was not checked beyond the attested examples US-01 to US-04."
+    ]
+  },
+  "incomeTaxCents@2025#1": {
+    "translation": "not applicable, source is English",
+    "interpretation": "Table 3 (unmarried individuals) gives seven brackets from 10% to 37%. The estimator applies these rates to taxable income, which is wages minus the standard deduction, and rounds once, half up.",
+    "unresolved": [
+      "Rate schedule versus Tax Table: this estimator uses the rate schedule. The independent review says Form 1040 requires the Tax Table below $100,000 of taxable income, so results can differ by a few dollars. This is from the independent review, not verified against a snapshot."
+    ]
+  }
+}

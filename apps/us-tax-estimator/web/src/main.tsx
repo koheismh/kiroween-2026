@@ -6,6 +6,8 @@ import siteData from "virtual:site-data";
 import "@shared/base.css";
 import "./styles.css";
 import { ApprovalBadge, BuildBanner, Disclaimer, SiteHeader } from "@shared/components.tsx";
+import { buildBreakdown, type BreakdownView } from "./breakdown.ts";
+import { LABEL_OFFICIAL, selectEvidence, type EvidenceItem } from "./evidence-view.ts";
 import { DEFAULT_FORM, buildView, type FormState, type View } from "./view-model.ts";
 
 const TAX_YEARS = ["2025", "2024", "2026"];
@@ -147,9 +149,97 @@ function Result({ view }: { view: View }) {
   );
 }
 
+function Breakdown({ b }: { b: BreakdownView }) {
+  if (b.kind !== "ok") return null;
+  return (
+    <section class="card breakdown" aria-label="Bracket breakdown">
+      <h2 style="margin-top:0">Bracket breakdown</h2>
+      <p class="small muted">
+        Taxable income is ${b.taxableIncome} (wages minus the standard deduction). The split below comes from the rule pack's bracket table.
+        Tax is the sum of each part times its rate, rounded once to the cent (half up), so per-bracket tax is not shown.
+      </p>
+      <ol class="bands">
+        {b.bands.map((x) => (
+          <li key={x.range} class={x.active ? "band active" : "band"}>
+            <div class="band-head">
+              <span class="band-rate">{x.rate}</span>
+              <span class="band-range">{x.range}</span>
+              <span class="band-amount">${x.inBand}</span>
+            </div>
+            <div class="band-bar" role="img" aria-label={`${x.rate} bracket holds ${x.permille / 10} percent of taxable income`}>
+              <div class="band-fill" style={`width:${x.permille / 10}%`} />
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="band-total">
+        <span>Total tax</span>
+        <strong data-breakdown-total={b.totalCents}>USD {b.total}</strong>
+      </p>
+      <div class="notice warn">
+        <strong>Rate schedule vs Tax Table.</strong> This estimator applies the Rev. Proc. rate schedule. Form 1040 requires the Tax Table
+        below $100,000 of taxable income, so a filed return can differ by a few dollars. From the independent review, not verified
+        against a snapshot.
+      </div>
+    </section>
+  );
+}
+
+function EvidenceView({ items }: { items: EvidenceItem[] }) {
+  return (
+    <section class="card" aria-label="Evidence">
+      <h2 style="margin-top:0">Evidence for this result</h2>
+      <p class="small muted">One entry per citation of each rule version used above. The sources are in English, so no translation is needed.</p>
+      {items.map((e) => (
+        <details key={e.citationId} class="evidence">
+          <summary>
+            <span class="mono">{e.ruleVersion}</span> <span class="muted small">citation {e.citationId.split("#")[1]}</span>
+          </summary>
+          <dl>
+            <dt>Source</dt>
+            <dd>
+              <a href={e.url} rel="noopener">{e.publisher}</a>
+              <div class="small muted mono">snapshot {e.snapshotId}, SHA-256 {e.sha256}</div>
+            </dd>
+            <dt>{LABEL_OFFICIAL}</dt>
+            <dd><blockquote>{e.quote}</blockquote><span class="badge ok">{e.checkLabel}</span></dd>
+            <dt>{e.translationLabel}</dt>
+            <dd>{e.translation}</dd>
+            <dt>{e.interpretationLabel}</dt>
+            <dd>{e.interpretation}</dd>
+            <dt>Unresolved questions</dt>
+            <dd>
+              {e.unresolved.length === 0 ? "none recorded" : (
+                <ul>{e.unresolved.map((u) => <li key={u}>{u}</li>)}</ul>
+              )}
+            </dd>
+          </dl>
+        </details>
+      ))}
+      <p class="small muted">The quote check shows that the text exists in the saved snapshot. It does not verify legal interpretation.</p>
+    </section>
+  );
+}
+
+function ExperimentNote() {
+  return (
+    <section class="card" aria-label="Historical experiment">
+      <h2 style="margin-top:0">Historical experiment, not production</h2>
+      <p>
+        During development an AI agent drafted a change proposal for the 2025 standard deduction. The unedited proposal failed the
+        project's citations gate and was corrected by a human. That proposal and its corrected candidate are kept in the repository as
+        evidence of the workflow. They are not loaded by this page: the estimator above uses only the approved production pack, and no
+        date from the experiment is used as a production value.
+      </p>
+    </section>
+  );
+}
+
 function App() {
   const [form, setForm] = useState<FormState>(DEFAULT_FORM);
   const view = useMemo(() => buildView(siteData.pack, siteData.outputs, form), [form]);
+  const breakdown = useMemo<BreakdownView>(() => (view.kind === "ok" ? buildBreakdown(siteData.pack, form) : { kind: "none" }), [view, form]);
+  const evidence = useMemo(() => (view.kind === "ok" ? selectEvidence(siteData.evidence, view.trace) : []), [view]);
   const set = (p: Partial<FormState>) => setForm((f) => ({ ...f, ...p }));
   return (
     <>
@@ -166,6 +256,9 @@ function App() {
           <Form form={form} set={set} />
           <Result view={view} />
         </div>
+        <Breakdown b={breakdown} />
+        {evidence.length > 0 && <EvidenceView items={evidence} />}
+        <ExperimentNote />
         <section class="card">
           <h2 style="margin-top:0">Scope</h2>
           <ul>
