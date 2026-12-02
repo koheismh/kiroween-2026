@@ -128,6 +128,7 @@ Status as of 2026-11-24 (JST): tasks 1 to 4 done. Checkpoint 1 closed (continue 
     - Verification: run the fixture script here. In Crew, run the reviewer on each of the three examples and check the recommendation (not passed, not passed, passed) and that only `review.md` changed (`git status` in the Crew repo). Record commands, results and what was not verified in `docs/spikes/s4.md` or `docs/decisions.md`, and close the 2026-11-25 finding.
   - _Requirements: R8_
 
-- [ ] 9. Checkpoint 2 (box: 30 min)
+- [x] 9. Checkpoint 2 (box: 30 min) - closed 2026-12-03
   - [x] 9.1 Summarize all verdicts and fallbacks in `docs/decisions.md`
-  - [ ] 9.2 Developer decides next steps. Draft the next spec (apps, workflow, impact report) only after this decision.
+  - [x] 9.2 Developer decides next steps. Draft the next spec (apps, workflow, impact report) only after this decision.
+    - Decided 2026-12-02: GO-WITH-CONDITIONS (`docs/decisions.md`, "Checkpoint 2: GO-WITH-CONDITIONS"). Next spec: `.kiro/specs/checkpoint-2-delivery/`, finalized 2026-12-03 (`docs/decisions.md`, 2026-12-03).
