@@ -1,10 +1,98 @@
-# kiroween-2026
-Kiroween 2026 hackathon project
+# Changeling Kit (working name)
+
+Kiroween 2026, Skeleton Crew category. Outputs are demonstration estimates, not legal or tax advice.
+
+## Purpose
+A small TypeScript skeleton that keeps rule-based applications accurate when official rules change. Its core is a reviewable change workflow:
+
+source snapshot -> diff -> agent-drafted proposal -> deterministic gates -> human approval -> impact report
+
+- `packages/core`: domain-neutral model, evaluator, temporal rules, sources, gates, cases, approval.
+- `apps/jp-child-allowance`: Japan's October 2024 child allowance reform (eligibility, amounts, schedule changed).
+- `apps/us-tax-estimator`: narrow federal estimate for one wage earner (standard deduction and brackets), tax year 2025.
+
+Each app owns its facts schema, rule pack, sources, and UI. Evaluation takes `(facts, period, knowledgeDate)` and never reads the clock or network. Out-of-scope or unverified cases return `unsupported` with a reason code, never a guessed number.
+
+## Before/after figures
+Synthetic households, checked against human-attested examples (not real people). The "as known on" control is a **historical replay**, not live detection.
+
+| Case | Output | Before | After |
+|---|---|---|---|
+| JP-01 / JP-02 | Monthly child allowance | 35,000 JPY | 50,000 JPY |
+| US-01 / US-02 | Federal income tax estimate | $3,961.50 | $3,871.50 |
+
+Figures are never summed or combined across outputs, apps, or currencies. Other pairs (JP-09/10, US-03/04) are in the impact report. TODO(Developer): re-check these against the built site before release.
+
+## Apps and deployment
+- Landing page: `TODO: public URL (Developer deploys)`
+- JP app: `TODO: URL`
+- US app: `TODO: URL`
+- Repository: `TODO: URL`
+
+## Quick start
+```
+npm install
+npm run dev            # development servers; unapproved packs allowed, marked "Not approved by the developer"
+npm run build:dev      # development build
+npm run build:release  # release build; fails unless both apps have a verified approval
+```
+The static output is in `dist/`.
 
 ## Approval trust boundary
-An approval is a valid Ed25519 signature over the digests of the rule pack, the gate report, and the ground-truth lock. The loader recomputes the digests, then trusts the approver public key only if its key id (SHA-256 of the SPKI DER) matches a trust anchor: `apps/<app>/trust-anchor.json` (outside `approvals/`), an out-of-band key id given by the verifier (`--trust-key-id`, `CHANGELING_TRUSTED_KEY_ID`, or a web build constant), or both. With no anchor it fails closed.
+An approval is a valid Ed25519 signature over the canonical digests of the rule pack, the gate report, and the ground-truth lock. Canonical digests ignore formatting-only changes (whitespace, key order, line endings); content changes and unparseable files change the digest or fail. The loader recomputes the digests, then trusts the approver public key only if its key id (SHA-256 of the SPKI DER) matches a trust anchor: `apps/<app>/trust-anchor.json` (outside `approvals/`), an out-of-band key id given by the verifier (`--trust-key-id`, `CHANGELING_TRUSTED_KEY_ID`, or a web build constant), or both. With no anchor it fails closed.
 
-This detects: silent modification of a pack, gate report, or lock after approval; edits by an agent that lacks the private key; and replacing the public key without also changing the anchor.
+Verification happens **at build time**. Release builds refuse unapproved packs. Browser re-verification is deferred and not claimed.
+
+This detects: silent modification of a pack, gate report, or lock after approval; edits by an agent that lacks the passphrase; and replacing the public key without also changing the anchor.
 This does not defend against: a developer who controls both the key and the repository, or a single unreviewed commit that changes the public key, the anchor, and the approval record together. Review changes to `trust-anchor.json` and compare the key id with one you recorded elsewhere.
-Verifying a stored gate report shows it was not altered. It does not show the gates ran. Recomputing gates is the job of `approve` (planned, task 7.5).
-Outputs are demonstration estimates, not legal or tax advice.
+Verifying a stored gate report shows it was not altered. It does not show the gates ran; `approve` recomputes the gates.
+
+**Passphrase.** The protection of `approve` is the key passphrase, not secrecy of the key file. `approve` also accepts the passphrase from `CHANGELING_PASSPHRASE`: never set that variable persistently in your shell or profile, because any process (including an agent) that can read the key file and environment could then sign. Agents must never run `approve`, `attest`, or `keygen`. A guard hook asks before shell commands that mention them; it is a safeguard, not a security boundary (tested in Default mode only; Autopilot and spec sub-agent sessions are not tested).
+
+## How Kiro was used
+- Spec, steering, hooks, and a specs-driven workflow drove the build; Kiro agents wrote most of the code and tests. The developer approved scope, reviewed, and runs `keygen`, `approve`, `attest`, and deploy.
+- Ground-truth examples were attested by the human developer. Agent-generated tests are not ground truth.
+- Failed attempts, kept in the record (`docs/spikes/s5.md`): the unedited agent-drafted proposal for the US rule change **failed** the citations gate (4 `QUOTE_NOT_FOUND`, an en dash corrupted to mojibake by a PowerShell read). A later run passes all gates only after a human-directed repair of four quotes; that is not agent self-correction. The agent also inferred a `knownFrom` date (2025-11-03) that comes from no source text. The production US pack keeps the 2025-07-04 enactment date; the S5 proposals are historical experimental evidence.
+- Kiro Crew (separate repository `koheismh/changeling-crew`) reviews proposals as advice only and is not a runtime dependency. Crew cannot authenticate gate reports. Only one of the S5 runs went through the installed Crew app; earlier prompt attempts and runs are recorded in `docs/spikes/s4.md` and `s5.md`, including failures.
+- Independent review: `docs/spikes/checkpoint-2-review.md` (supplied by the developer, not re-verified by the agent).
+
+## Disclaimers and prior art
+Outputs are demonstration estimates, not legal or tax advice. Impact numbers come from synthetic cases. A citation check verifies that a quote exists in a snapshot, not its legal interpretation. English translations in the apps are labeled non-official.
+
+Rule engines and AI-assisted rule maintenance are not new: see [OpenFisca](https://openfisca.org) and LexImpact. The claim here is limited to a small reusable change-control skeleton with machine-checked citations, approval verified at build time, and reuse in two distinct apps.
+
+## Source snapshots and licensing
+Source: Children and Families Agency (CFA), Japan, for the JP snapshots. CFA content is used under the terms of the CFA copyright policy: <https://www.cfa.go.jp/copyright-policy>. Whether it is covered by "CFA Public Data License 1.0" was not checked by the agent; the developer must confirm before a license version is named. The IRS licence statement was **not verified**. Details: `apps/NOTICE.md`. Original-language sources are preserved unmodified.
+
+| Snapshot id | Role | Original URL | Retrieved | SHA-256 | Publisher |
+|---|---|---|---|---|---|
+| `jp-cfa-annai-20231204` | JP, before (Archive copy of 2023-12-04) | https://web.archive.org/web/20231204125125id_/https://www.cfa.go.jp/policies/kokoseido/jidouteate/annai/ | 2026-11-23 | `5ce93290fec8436a7e2da91654f0ac61a5bef6c6959e868b614137f52c92d9b1` | CFA (via web.archive.org) |
+| `jp-cfa-mottoouen-20240731` | JP, intermediate (Archive copy of 2024-07-31) | https://web.archive.org/web/20240731141704id_/https://www.cfa.go.jp/policies/kokoseido/jidouteate/mottoouen | 2026-11-23 | `bda926d93724a5f378e1e5e6e817efdabdf26acfadb42d595a922a797e454fd0` | CFA (via web.archive.org) |
+| `jp-cfa-mottoouen` | JP, current | https://www.cfa.go.jp/policies/kokoseido/jidouteate/mottoouen/ | 2026-11-23 | `35e2dca8fe67a9e54bcb8384fd2062b3eb22ba8be583994e846f8470056e9b67` | CFA |
+| `us-irb-2024-45` | US, before | https://www.irs.gov/irb/2024-45_IRB | 2026-11-23 | `cef28b208f698990d7d437709b203c20070d1a84c20fc9e67a2f2a741bd97320` | IRS |
+| `us-irb-2025-45` | US, after | https://www.irs.gov/irb/2025-45_IRB | 2026-11-23 | `990554f1113fcf41f9be878868cd8e9c2b9f14ae9c75e721c055568a9c703517` | IRS |
+
+Roles are the agent's reading of the snapshot names; see each `meta.json`.
+
+## Not verified
+- Devpost rules, deadline, required fields, and `.kiro` requirements: the rules page returned HTTP 403 to the agent. See `docs/submission-checklist.md`; all items are `unverified`.
+- Snapshot licenses (CFA license version, IRS statement) and the project `LICENSE` choice.
+- Correctness beyond the 14 attested examples (10 JP, 4 US), for example JP age-edge months and US edge cases such as age 65+, dependents, other filing statuses.
+- Browser-side approval verification (deferred).
+- No real approval exists from agent work: `approve` is a developer step.
+- Firefox and Safari; guard hook in Autopilot and spec sub-agent sessions; passphrase strength and key backup.
+- Public availability of the Crew repository.
+
+## Fallback
+If both apps are not running on approved packs by Dec 3 23:00 JST, this delivery ships build-time verification only plus a generated static impact page, and this README will say so. TODO(Developer): delete this section or state the outcome.
+
+## Developer steps
+1. Read the official Kiroween 2026 rules and update `docs/submission-checklist.md`.
+2. After the last pack edit, run `keygen` (once) and `approve` for both apps, and `attest` for ground truth. Enter the passphrase interactively.
+3. Confirm the trust-anchor key id against a copy kept elsewhere.
+4. Run `npm run build:release`; it must succeed.
+5. Choose and confirm the project `LICENSE`; confirm snapshot license terms.
+6. Deploy, record the video, fill in the URLs above.
+
+## Deploy
+Upload only the contents of `dist/` produced by a successful `npm run build:release`, over HTTPS to any static host. Open the public URL afterwards and record the result in `docs/submission-checklist.md`.
