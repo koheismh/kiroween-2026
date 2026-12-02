@@ -16,7 +16,7 @@ source snapshot -> diff -> agent-drafted proposal -> deterministic gates -> huma
 - The rules page could not be fetched by the agent (HTTP 403). The developer must verify all Devpost compliance items against the official rules (deadline, fields, repository and `.kiro` requirements, license, video). Agents never mark them verified.
 
 ## Delivery priorities (Checkpoint 2: GO-WITH-CONDITIONS, 2026-12-02)
-In order: (1) two distinct usable apps, JP household/children editor and US wage form, each with result, trace, citations, unsupported reasons and an "as known on" control labeled historical replay; (2) build-time approval verification, build fails on a failed `verifyApp`, "Not approved by the developer" shown when no approval exists; (3) impact reporting over synthetic cases; (4) English landing page; (5) public static deployment by the developer. Also: evidence review for humans (original quote plus labeled non-official English), source attribution and licensing, and Devpost compliance checked by the developer.
+In order: (1) two distinct usable apps, JP household/children editor and US wage form, each with result, trace, citations, unsupported reasons and an "as known on" control labeled historical replay; every scope fact is a visible input, and known unverified cases show no number; (2) build-time approval verification: a release build requires a verified approval for both apps, and only development builds may run unapproved packs (marked "Not approved by the developer"); browser re-verification is deferred; (3) impact reporting over attested before/after pairs (synthetic households with source-checked results), never combining different outputs or currencies; (4) English landing page that leads with concrete before/after figures and links to both apps, and shows the existing S5 Crew reviews as advice; (5) public static deployment by the developer. Also: evidence review for humans (original quote plus labeled non-official English), source attribution and licensing, and Devpost compliance checked by the developer.
 - Dates (JST): local completion Dec 3 23:00, public release Dec 4, internal deadline Dec 4 evening, submission Dec 5 07:00.
 - Fallback: if both apps are not running on approved packs by Dec 3 23:00, ship build-time verification only and a generated static impact page, and say so in the README.
 - Developer-only: `approve` (after the last pack edit), `attest`, `keygen`, deploy, video, rules review.
@@ -31,7 +31,7 @@ The apps are distinct (different country, domain, and calculation shape). They a
 
 ## Honesty rules
 - Every replay uses real historical snapshots and is labeled "historical replay". Never present it as live detection.
-- Do not claim novelty for rule engines or AI-assisted rule maintenance. OpenFisca and LexImpact exist. The claim is a small reusable change-control skeleton with machine-checked citations, approval enforced at load time, and proof of reuse in two apps.
+- Do not claim novelty for rule engines or AI-assisted rule maintenance. OpenFisca and LexImpact exist. The claim is a small reusable change-control skeleton with machine-checked citations, approval verified at build time (release builds refuse unapproved packs), and proof of reuse in two apps.
 - Impact numbers come from synthetic cases and are labeled so.
 - Disclose how Kiro was actually used, including human edits and failed attempts.
 - Outputs are demonstration estimates, not legal or tax advice.
