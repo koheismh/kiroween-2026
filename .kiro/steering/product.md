@@ -13,7 +13,15 @@ source snapshot -> diff -> agent-drafted proposal -> deterministic gates -> huma
 - Kiroween 2026, Skeleton Crew category: a lean template plus two distinct applications built from it. Secondary target: the Best Kiro Crew App bonus prize.
 - Submission deadline: Dec 5, 07:00 JST. Internal deadline: Dec 4, evening JST.
 - Judges are international. The value must be clear without knowledge of Japanese law.
-- The rules page could not be fetched by the agent (HTTP 403). The developer must re-read the official rules before submission, including repository and `.kiro` directory requirements.
+- The rules page could not be fetched by the agent (HTTP 403). The developer must verify all Devpost compliance items against the official rules (deadline, fields, repository and `.kiro` requirements, license, video). Agents never mark them verified.
+
+## Delivery priorities (Checkpoint 2: GO-WITH-CONDITIONS, 2026-12-02)
+In order: (1) two distinct usable apps, JP household/children editor and US wage form, each with result, trace, citations, unsupported reasons and an "as known on" control labeled historical replay; (2) build-time approval verification, build fails on a failed `verifyApp`, "Not approved by the developer" shown when no approval exists; (3) impact reporting over synthetic cases; (4) English landing page; (5) public static deployment by the developer. Also: evidence review for humans (original quote plus labeled non-official English), source attribution and licensing, and Devpost compliance checked by the developer.
+- Dates (JST): local completion Dec 3 23:00, public release Dec 4, internal deadline Dec 4 evening, submission Dec 5 07:00.
+- Fallback: if both apps are not running on approved packs by Dec 3 23:00, ship build-time verification only and a generated static impact page, and say so in the README.
+- Developer-only: `approve` (after the last pack edit), `attest`, `keygen`, deploy, video, rules review.
+- The production US pack keeps the 2025-07-04 enactment date. S5 proposals are historical experimental evidence.
+- Detail: `.kiro/specs/checkpoint-2-delivery/`.
 
 ## Applications
 1. `jp-child-allowance`: Japan's October 2024 child allowance reform. Eligibility, amounts, and payment schedule changed.
