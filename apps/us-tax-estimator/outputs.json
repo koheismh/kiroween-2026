@@ -1,0 +1,4 @@
+{
+  "standardDeductionCents": { "label": "Standard deduction", "unit": "USD", "scale": 100, "per": "per tax year" },
+  "incomeTaxCents": { "label": "Estimated income tax", "unit": "USD", "scale": 100, "per": "per tax year" }
+}

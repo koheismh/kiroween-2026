@@ -1,0 +1,4 @@
+[
+  { "id": "US-01-02", "title": "Single filer, 50,000 dollars wages, tax year 2025: standard deduction raised from 15,000 to 15,750 dollars", "before": "US-01", "after": "US-02" },
+  { "id": "US-03-04", "title": "Single filer, 15,500 dollars wages, tax year 2025: taxable income falls to zero", "before": "US-03", "after": "US-04" }
+]

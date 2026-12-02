@@ -1,0 +1,4 @@
+{
+  "monthlyAllowanceYen": { "label": "Monthly allowance", "unit": "JPY", "scale": 1, "per": "per month" },
+  "paymentsPerYear": { "label": "Payments per year", "unit": "count", "scale": 1, "per": "per year" }
+}
