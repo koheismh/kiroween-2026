@@ -6,6 +6,7 @@ import "@shared/base.css";
 import "./app.css";
 import { ApprovalBadge, BuildBanner, Disclaimer, SiteHeader } from "@shared/components.tsx";
 import { approvalLabel } from "@shared/labels.ts";
+import { BoundaryCaveats, EvidenceView } from "./evidence.tsx";
 import { DEFAULT_FORM, evaluateForm, FIELD_PATH, reasonsAt } from "./view-model.ts";
 import type { FormState, ResultView } from "./view-model.ts";
 
@@ -253,6 +254,10 @@ function App() {
             </div>
             <Trace view={view} />
           </div>
+        </div>
+
+        <div class="stack">
+          {view.kind === "ok" ? <EvidenceView trace={view.trace} evidence={siteData.evidence} pack={siteData.pack} /> : <BoundaryCaveats pack={siteData.pack} />}
         </div>
 
         <Disclaimer />

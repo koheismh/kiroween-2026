@@ -1,1 +1,140 @@
-{}
+{
+  "incomeLimitYen@2023-12#0": {
+    "translation": "Number of dependents etc.: 0 (for example, no child was born by the end of the previous year) 622 833.3 858 1071. 1 (for example, one child) 660 875.6 896 1124. 2 (for example, one child plus a spouse with annual earnings of 1.03 million yen or less) 698 917.8 934 1162. 3 (for example, two children plus such a spouse) 736 960 972 1200. 4 (for example, three children plus such a spouse) 774 1002 1010 1238. 5 (for example, four children plus such a spouse) 812 1040 1048 1276. Note: the number of dependents etc. means the number of same-livelihood spouses and dependents under the Income Tax Act (excluding children in facilities; hereafter \"dependents etc.\"), plus children who are not dependents etc. but whom the person supported on December 31 of the previous year.",
+    "interpretation": "The table has four number columns but the quoted text has no column headings. The pack reads the first column as the income limit in units of 10,000 yen (for example 622 becomes 6,220,000 yen for 0 dependents). The pack does not use the salary-based columns. The column reading is the project's, not stated in the quote.",
+    "unresolved": [
+      "Column headings are not in the quoted text. Which column is the income limit is the project's reading.",
+      "The estimator takes the recipient's income as the figure compared with the table. Whether a household's official income figure equals that input is not checked.",
+      "Rule dates use the snapshot date as an upper bound, not the first publication date."
+    ]
+  },
+  "incomeCapYen@2023-12#0": {
+    "translation": "Number of dependents etc.: 0 (for example, no child was born by the end of the previous year) 622 833.3 858 1071. 1 (for example, one child) 660 875.6 896 1124. 2 (for example, one child plus a spouse with annual earnings of 1.03 million yen or less) 698 917.8 934 1162. 3 (for example, two children plus such a spouse) 736 960 972 1200. 4 (for example, three children plus such a spouse) 774 1002 1010 1238. 5 (for example, four children plus such a spouse) 812 1040 1048 1276. Note: the number of dependents etc. means the number of same-livelihood spouses and dependents under the Income Tax Act (excluding children in facilities; hereafter \"dependents etc.\"), plus children who are not dependents etc. but whom the person supported on December 31 of the previous year.",
+    "interpretation": "This is the same table as for the income limit. The pack reads the third column as the income cap in units of 10,000 yen (858 becomes 8,580,000 yen for 0 dependents). The column reading is the project's, not stated in the quote.",
+    "unresolved": [
+      "Column headings are not in the quoted text. Which column is the income cap is the project's reading.",
+      "Rule dates use the snapshot date as an upper bound, not the first publication date."
+    ]
+  },
+  "incomeCapYen@2023-12#1": {
+    "translation": "Note that, from the payment for October Reiwa 4 (2022), if the income of the person raising the child is at or above the figure marked ② (a circled number, not reproduced in the quote), child allowance etc. is not paid.",
+    "interpretation": "Before October 2024, a household at or above the income cap gets nothing. The circled number refers to a column of the table, which the quote does not reproduce.",
+    "unresolved": [
+      "Which table column the circled number points to is the project's reading.",
+      "After the October 2024 reform the pack no longer applies a cap. That is inferred from a page that tells people over the old cap to apply. The page does not state the removal plainly. It was attested in example JP-04, not confirmed by the project against the law."
+    ]
+  },
+  "monthlyAllowanceYen@pre-2024-10#0": {
+    "translation": "People raising a child up to junior high school graduation (until the first March 31 after the 15th birthday).",
+    "interpretation": "Before October 2024 a child counts until the first March 31 after the 15th birthday. The pack applies this window.",
+    "unresolved": [
+      "The pre-reform page says \"after the birthday\" while the post-reform page says \"on or after the day of reaching the age\". The two differ by one day only for children born on April 1, so April 1 births are unsupported.",
+      "Months in which a child reaches the end of this window are not verified. Results there are not shown."
+    ]
+  },
+  "monthlyAllowanceYen@pre-2024-10#1": {
+    "translation": "Under 3 years old: a flat 15,000 yen.",
+    "interpretation": "The pack pays 15,000 yen per month for a child under 3 completed years on the first day of the payment month.",
+    "unresolved": [
+      "Whether the step from 15,000 to 10,000 yen happens in the birthday month or the next month is not checked. Results in the age-3 boundary month are not shown (UNVERIFIED)."
+    ]
+  },
+  "monthlyAllowanceYen@pre-2024-10#2": {
+    "translation": "Age 3 and over, before completing elementary school: 10,000 yen (15,000 yen from the third child onward).",
+    "interpretation": "The pack pays 10,000 yen from age 3, and 15,000 yen for a third or later child, until the first March 31 after the 12th birthday.",
+    "unresolved": [
+      "The age-3 step month is not verified, so results in that month are not shown.",
+      "Months where a child reaches the end of elementary school are not verified and are not shown.",
+      "Twins (same birth date) are unsupported because the order of children is ambiguous."
+    ]
+  },
+  "monthlyAllowanceYen@pre-2024-10#3": {
+    "translation": "Junior high school students: a flat 10,000 yen.",
+    "interpretation": "The pack pays 10,000 yen for a child past elementary school and within the junior high window.",
+    "unresolved": [
+      "Months around the end of the junior high window (age 15) are not verified and are not shown."
+    ]
+  },
+  "monthlyAllowanceYen@pre-2024-10#4": {
+    "translation": "Note: if the income of the person raising the child is at or above the income limit and below the income cap, a special benefit of a flat 5,000 yen per month is paid.",
+    "interpretation": "Between the income limit and the cap, the pack pays 5,000 yen per eligible child per month.",
+    "unresolved": [
+      "Whether the 5,000 yen is paid per child or per household is read by the project as per child. The quote does not state this."
+    ]
+  },
+  "monthlyAllowanceYen@pre-2024-10#5": {
+    "translation": "Note: \"third child onward\" means the third or later among the children being raised until high school graduation (until the first March 31 after the 18th birthday).",
+    "interpretation": "Before the reform, only children up to the first March 31 after the 18th birthday count when ranking a child as third or later. Ranking is by birth date, oldest first.",
+    "unresolved": [
+      "Twins are unsupported because their order is ambiguous.",
+      "Months where an older sibling reaches age 18 are not verified and are not shown."
+    ]
+  },
+  "monthlyAllowanceYen@post-2024-10#0": {
+    "translation": "From October Reiwa 6 (2024), the child allowance system will change.",
+    "interpretation": "This announces the change. The pack's new rule version starts on 2024-10-01.",
+    "unresolved": [
+      "The rule version is dated by the saved page (2024-07-31), which is an upper bound for when the change became known, not proof of the first announcement.",
+      "Replay dates before that snapshot date return a known unverified case, not a number, when the new rule covers the month."
+    ]
+  },
+  "monthlyAllowanceYen@post-2024-10#1": {
+    "translation": "People raising a child (a child means a person from age 0 up to the first March 31 on or after the day of reaching 18; the same below).",
+    "interpretation": "From October 2024 a child counts until the first March 31 after the 18th birthday. The pack applies this window.",
+    "unresolved": [
+      "Months where a child reaches the end of this window are not verified and are not shown.",
+      "Children born on April 1 are unsupported."
+    ]
+  },
+  "monthlyAllowanceYen@post-2024-10#2": {
+    "translation": "Under 3 years old: 15,000 yen (30,000 yen from the third child onward).",
+    "interpretation": "The pack pays 15,000 yen for a child under 3 completed years, or 30,000 yen for a third or later child.",
+    "unresolved": [
+      "Whether the step happens in the birthday month or the next month is not checked. Results in the age-3 boundary month are not shown (UNVERIFIED)."
+    ]
+  },
+  "monthlyAllowanceYen@post-2024-10#3": {
+    "translation": "Age 3 up to high school age: 10,000 yen (30,000 yen from the third child onward).",
+    "interpretation": "The pack pays 10,000 yen from age 3, or 30,000 yen for a third or later child, until the first March 31 after the 18th birthday.",
+    "unresolved": [
+      "The age-3 step month is not verified, so results in that month are not shown."
+    ]
+  },
+  "monthlyAllowanceYen@post-2024-10#4": {
+    "translation": "Note: \"third child onward\" means the third or later child when counting from the oldest, among the child and the child's elder siblings etc.",
+    "interpretation": "Ranking counts older siblings by birth date, including those in the 18 to 22 group when the household marks them as supported.",
+    "unresolved": [
+      "Twins are unsupported because their order is ambiguous."
+    ]
+  },
+  "monthlyAllowanceYen@post-2024-10#5": {
+    "translation": "Elder siblings etc. (children who are past the first March 31 after reaching 18, up to the first March 31 on or after reaching 22, and who are an economic burden on their parents etc.; the same below). The person must provide care equivalent to custody for them and bear their living costs (a \"confirmation of care equivalent to custody and bearing of living costs\" or similar must be submitted).",
+    "interpretation": "The \"Aged 18 to 22 and financially supported\" checkbox in the app stands for this condition. The app takes the checkbox as given and does not check the paperwork.",
+    "unresolved": [
+      "Whether a household meets the care and living-cost condition is not checked. The app trusts the checkbox.",
+      "Months where an elder sibling reaches age 22 are not verified and are not shown."
+    ]
+  },
+  "monthlyAllowanceYen@post-2024-10#6": {
+    "translation": "People raising a child of junior high school age or younger who exceed the income cap and receive neither child allowance nor the special benefit.",
+    "interpretation": "The page tells such people that they must apply under the new system. The project reads this as the income cap being removed from October 2024. The page does not say \"removed\" in these words.",
+    "unresolved": [
+      "The income cap removal is inferred from this page. It was attested in example JP-04, and the project has not checked it against the law.",
+      "Children born on April 1 and twins are unsupported."
+    ]
+  },
+  "paymentsPerYear@pre-2024-10#0": {
+    "translation": "In principle, each year in June, October and February, the allowance up to the previous month is paid for each.",
+    "interpretation": "Before October 2024 the pack counts 3 payments per year.",
+    "unresolved": [
+      "Exceptions to the \"in principle\" wording are not checked."
+    ]
+  },
+  "paymentsPerYear@post-2024-10#0": {
+    "translation": "Child allowance is paid in the even months of February, April, June, August, October and December, covering the two months up to the previous month.",
+    "interpretation": "From October 2024 the pack counts 6 payments per year, each covering two months.",
+    "unresolved": [
+      "Exceptions to the payment calendar are not checked."
+    ]
+  }
+}

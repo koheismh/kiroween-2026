@@ -28,4 +28,19 @@
 .field.check input { margin-top: 0.3rem; }
 .field-error { color: var(--c-danger); font-size: 0.85rem; margin: var(--space-1) 0 0; }
 input[aria-invalid="true"] { border-color: var(--c-danger); }
+/* Evidence view */
+.ev-group { border: 1px solid var(--c-border); border-radius: var(--radius); margin-top: var(--space-3); background: var(--c-surface); }
+.ev-group > summary { cursor: pointer; padding: var(--space-3); font-weight: 600; min-height: 2.75rem; }
+.ev-group[open] > summary { border-bottom: 1px solid var(--c-border); background: var(--c-primary-soft); border-radius: var(--radius) var(--radius) 0 0; }
+.ev-entry { padding: var(--space-3); }
+.ev-entry + .ev-entry { border-top: 1px dashed var(--c-border); }
+.ev-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--c-muted); margin-bottom: var(--space-1); }
+.ev-field { margin-bottom: var(--space-3); }
+.ev-quote { margin: 0; padding: var(--space-3); border-left: 4px solid var(--c-primary); background: var(--c-bg); border-radius: 0 8px 8px 0; font-size: 0.95rem; line-height: 1.7; }
+.ev-text { margin: 0; }
+.ev-text.not-provided, .not-provided { font-style: italic; }
+.ev-unresolved { margin: 0; padding-left: 1.2rem; }
+.ev-unresolved li + li { margin-top: var(--space-1); }
+.ev-source { margin-bottom: var(--space-3); }
+
 button[disabled] { opacity: 0.5; cursor: not-allowed; }
