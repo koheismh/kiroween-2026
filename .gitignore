@@ -16,3 +16,8 @@ spikes/**/out/
 .scratch/
 
 # NOTE: .kiro/ must stay tracked. Do not ignore it.
+
+# Site build outputs (generated site data, development output, release temp dir)
+site/generated/
+dist-dev/
+.build-tmp-*/

@@ -1,0 +1,200 @@
+/*
+ * Shared design tokens and base styles for the landing page, the impact page and both apps.
+ * Import with: import "@shared/base.css";
+ * Mobile first. Readable at 360 px without horizontal scrolling.
+ */
+:root {
+  color-scheme: light;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --c-bg: #f6f7f9;
+  --c-surface: #ffffff;
+  --c-text: #1b1f27;
+  --c-muted: #5a6372;
+  --c-border: #d9dde4;
+  --c-primary: #1f5eff;
+  --c-primary-dark: #1546c4;
+  --c-primary-soft: #e8efff;
+
+  --c-ok: #0e7a43;
+  --c-ok-soft: #e3f5ec;
+  --c-warn: #8a5a00;
+  --c-warn-soft: #fff3d6;
+  --c-danger: #b3261e;
+  --c-danger-soft: #fdeceb;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.5rem;
+
+  --radius: 10px;
+  --shadow: 0 1px 2px rgb(20 28 45 / 8%), 0 4px 12px rgb(20 28 45 / 6%);
+  --content-width: 64rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font: 16px/1.55 var(--font-sans);
+  overflow-wrap: anywhere;
+}
+
+h1, h2, h3 {
+  line-height: 1.25;
+  margin: 0 0 var(--space-3);
+}
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.3rem; margin-top: var(--space-5); }
+h3 { font-size: 1.05rem; }
+p { margin: 0 0 var(--space-3); }
+
+a { color: var(--c-primary); }
+a:hover { color: var(--c-primary-dark); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+code, pre, .mono { font-family: var(--font-mono); font-size: 0.9em; }
+pre {
+  background: #0f1420;
+  color: #e6e9f0;
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  overflow-x: auto;
+}
+
+/* Layout */
+.container {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+.stack > * + * { margin-top: var(--space-4); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+.muted { color: var(--c-muted); }
+.small { font-size: 0.875rem; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* Site header and footer */
+.site-header {
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-border);
+}
+.site-header .container { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; }
+.site-header nav { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.site-header .brand { font-weight: 700; color: var(--c-text); text-decoration: none; }
+.site-footer { border-top: 1px solid var(--c-border); margin-top: var(--space-6); color: var(--c-muted); font-size: 0.875rem; }
+
+/* Build-mode banner (shown on every page) */
+.build-banner {
+  padding: var(--space-2) var(--space-4);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+}
+.build-banner.development { background: var(--c-warn-soft); color: var(--c-warn); border-bottom: 1px solid #e8cf94; }
+.build-banner.release { background: var(--c-ok-soft); color: var(--c-ok); border-bottom: 1px solid #b7e0c9; }
+
+/* Cards and badges */
+.card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--space-4);
+}
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+.badge.ok { background: var(--c-ok-soft); color: var(--c-ok); border-color: #b7e0c9; }
+.badge.warn { background: var(--c-warn-soft); color: var(--c-warn); border-color: #e8cf94; }
+.badge.danger { background: var(--c-danger-soft); color: var(--c-danger); border-color: #f2c3bf; }
+.badge.info { background: var(--c-primary-soft); color: var(--c-primary-dark); border-color: #c4d4ff; }
+
+/* Notices */
+.notice { border-left: 4px solid var(--c-primary); background: var(--c-primary-soft); padding: var(--space-3); border-radius: 0 var(--radius) var(--radius) 0; }
+.notice.warn { border-color: var(--c-warn); background: var(--c-warn-soft); }
+.notice.danger { border-color: var(--c-danger); background: var(--c-danger-soft); }
+
+/* Before/after figures */
+.figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
+.figure .value { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.figure .arrow { color: var(--c-muted); }
+.figure .old { color: var(--c-muted); text-decoration: line-through; }
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  border-radius: 8px;
+  border: 1px solid var(--c-primary);
+  background: var(--c-primary);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  min-height: 2.75rem;
+}
+.btn:hover { background: var(--c-primary-dark); color: #fff; }
+.btn.secondary { background: var(--c-surface); color: var(--c-primary); }
+.btn.secondary:hover { background: var(--c-primary-soft); }
+
+/* Forms */
+label { display: block; font-weight: 600; margin-bottom: var(--space-1); }
+input, select, textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid #aeb5c2;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+input[type="checkbox"] { width: auto; min-height: 0; margin-right: var(--space-2); }
+.field { margin-bottom: var(--space-3); }
+.field .hint { color: var(--c-muted); font-size: 0.85rem; margin-top: var(--space-1); }
+fieldset { border: 1px solid var(--c-border); border-radius: var(--radius); padding: var(--space-3); margin: 0 0 var(--space-3); }
+legend { font-weight: 700; padding: 0 var(--space-2); }
+
+/* Tables: scroll inside the wrapper, never the page */
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--c-border); vertical-align: top; }
+th { font-size: 0.85rem; color: var(--c-muted); font-weight: 600; }
+td.num, th.num { text-align: right; }
+
+@media (min-width: 48rem) {
+  h1 { font-size: 2.25rem; }
+  .container { padding: var(--space-5); }
+}

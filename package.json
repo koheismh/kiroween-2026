@@ -3,15 +3,27 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "site",
+    "apps/*/web"
   ],
   "scripts": {
-    "typecheck": "tsc -b packages/core",
-    "test": "vitest run"
+    "typecheck": "tsc -b packages/core && tsc -p tsconfig.web.json",
+    "dev": "tsc -b packages/core && node site/build.ts --mode development --data-only && vite --config site/vite.config.ts",
+    "dev:jp": "tsc -b packages/core && node site/build.ts --mode development --data-only && vite --config apps/jp-child-allowance/web/vite.config.ts",
+    "dev:us": "tsc -b packages/core && node site/build.ts --mode development --data-only && vite --config apps/us-tax-estimator/web/vite.config.ts",
+    "build:dev": "tsc -b packages/core && node site/build.ts --mode development",
+    "build:release": "tsc -b packages/core && node site/build.ts --mode release",
+    "test": "vitest run",
+    "test:rc": "vitest run tests/rc"
   },
   "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
     "@types/node": "^26.6.6",
+    "fast-check": "^4.11.0",
+    "preact": "^11.2.0",
     "typescript": "^7.0.2",
+    "vite": "^8.4.1",
     "vitest": "^5.1.1"
   }
 }

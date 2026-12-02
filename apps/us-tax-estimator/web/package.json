@@ -1,0 +1,6 @@
+{
+  "name": "@changeling/web-us-tax-estimator",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module"
+}

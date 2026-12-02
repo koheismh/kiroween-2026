@@ -1,0 +1,106 @@
+// Site build orchestrator.
+//   node site/build.ts --mode development|release [--data-only]
+// Development: always builds, output in dist-dev/. Release: exits 1 before writing any
+// output unless both apps are "verified"; builds into a temp directory and renames it to
+// dist/ only after every step passed.
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { build } from "vite";
+import { canonicalDigest } from "@changeling/core/dist/node/signing.js";
+import type { AppSiteData, BuildMode, OutputMeta, RulePack } from "@changeling/core";
+import { checkApproval, type AppRoot } from "./build/approval.ts";
+import { buildEvidence } from "./build/evidence.ts";
+import { buildImpact } from "./build/impact.ts";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const APP_IDS = ["jp-child-allowance", "us-tax-estimator"] as const;
+const GENERATED = resolve(ROOT, "site", "generated");
+
+function parseArgs(argv: string[]): { mode: BuildMode; dataOnly: boolean } {
+  const i = argv.indexOf("--mode");
+  const mode = i >= 0 ? argv[i + 1] : undefined;
+  if (mode !== "development" && mode !== "release") {
+    console.error("usage: node site/build.ts --mode development|release [--data-only]");
+    process.exit(2);
+  }
+  return { mode, dataOnly: argv.includes("--data-only") };
+}
+
+function gitCommit(): string {
+  try {
+    return execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
+  } catch {
+    return "unknown";
+  }
+}
+
+async function main(): Promise<void> {
+  const { mode, dataOnly } = parseArgs(process.argv.slice(2));
+  const commit = gitCommit();
+  const apps: AppSiteData[] = [];
+  for (const appId of APP_IDS) {
+    const app: AppRoot = { appId, dir: resolve(ROOT, "apps", appId) };
+    const approval = await checkApproval(app);
+    const pack = JSON.parse(readFileSync(resolve(app.dir, "rules", "pack.json"), "utf8")) as RulePack;
+    const digest = canonicalDigest(pack);
+    const outputs = JSON.parse(readFileSync(resolve(app.dir, "outputs.json"), "utf8")) as Record<string, OutputMeta>;
+    apps.push({
+      appId,
+      buildMode: mode,
+      approval,
+      pack,
+      packDigest: digest.ok ? digest.digest : "unavailable",
+      outputs,
+      evidence: await buildEvidence(app),
+      impact: await buildImpact(app),
+      builtFrom: { commit },
+    });
+  }
+
+  if (mode === "release") {
+    const failing = apps.filter((a) => a.approval.status !== "verified");
+    if (failing.length > 0) {
+      console.error("Release build refused. Both apps must be verified:");
+      for (const a of apps) {
+        const code = a.approval.code ? ` (${a.approval.code})` : "";
+        console.error(`  ${a.appId}: ${a.approval.status}${code}`);
+      }
+      process.exit(1);
+    }
+  }
+
+  rmSync(GENERATED, { recursive: true, force: true });
+  mkdirSync(GENERATED, { recursive: true });
+  for (const a of apps) writeFileSync(resolve(GENERATED, `${a.appId}.json`), JSON.stringify(a));
+  writeFileSync(resolve(GENERATED, "all.json"), JSON.stringify({ buildMode: mode, apps }));
+  if (dataOnly) return;
+
+  const finalDir = resolve(ROOT, mode === "release" ? "dist" : "dist-dev");
+  const outDir = mode === "release" ? resolve(ROOT, ".build-tmp-release") : finalDir;
+  if (mode === "release") rmSync(finalDir, { recursive: true, force: true });
+  rmSync(outDir, { recursive: true, force: true });
+
+  const projects = [
+    { config: resolve(ROOT, "site", "vite.config.ts"), out: outDir },
+    ...APP_IDS.map((id) => ({
+      config: resolve(ROOT, "apps", id, "web", "vite.config.ts"),
+      out: resolve(outDir, id),
+    })),
+  ];
+  for (const p of projects) {
+    await build({ configFile: p.config, logLevel: "warn", build: { outDir: p.out, emptyOutDir: false } });
+  }
+  if (mode === "release") {
+    if (!existsSync(outDir)) throw new Error("release output missing");
+    renameSync(outDir, finalDir);
+  }
+  console.log(`${mode} build written to ${finalDir}`);
+  for (const a of apps) console.log(`  ${a.appId}: ${a.approval.status}`);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
