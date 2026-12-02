@@ -353,6 +353,60 @@ function evalExpr(e: Expr, ctx: Ctx, env: Env, where: string): Scalar {
   }
 }
 
+export interface BandRow {
+  from: number;
+  to: number | null;
+  bps: number;
+  amountInBand: number;
+}
+export type ExplainBandsResult =
+  | { kind: "ok"; input: number; rows: BandRow[]; total: number }
+  | { kind: "unsupported"; reasons: Reason[] };
+
+/**
+ * Show how a rule whose expression is `bands` splits its input across the bands.
+ * Scope checks and temporal rules are those of `evaluate`; `total` is the rule's own result.
+ * Per-band tax is not shown because rounding happens once, on the sum.
+ */
+export function explainBands(pack: RulePack, input: EvalInput, ruleId: string): ExplainBandsResult {
+  const res = evaluate(pack, { ...input, outputs: [ruleId] });
+  if (res.kind === "unsupported") return res;
+  const total = res.values[ruleId];
+  const unsupported = (code: string, message: string): ExplainBandsResult => ({ kind: "unsupported", reasons: [{ code, path: ruleId, message }] });
+  const v = resolveVersion(
+    pack.rules.filter((r) => r.ruleId === ruleId),
+    input.period,
+    input.knowledgeDate,
+  );
+  if (!v || v.expr.op !== "bands" || typeof total !== "number") {
+    return unsupported("NOT_A_BANDS_RULE", `rule ${ruleId} is not defined by a bands expression`);
+  }
+  const expr = v.expr;
+  const scoped = normalizeFacts(pack, input.facts, input.period);
+  const ctx: Ctx = {
+    pack,
+    facts: scoped.facts,
+    period: input.period,
+    knowledgeDate: input.knowledgeDate,
+    memo: new Map(),
+    active: new Set(),
+    trace: [],
+  };
+  try {
+    const amount = Math.max(0, num(evalExpr(expr.input, ctx, {}, `${ruleId}@${v.versionId}`), ruleId));
+    const rows: BandRow[] = [];
+    let lower = 0;
+    for (const b of expr.bands) {
+      rows.push({ from: lower, to: b.upTo, bps: b.bps, amountInBand: Math.max(0, (b.upTo === null ? amount : Math.min(amount, b.upTo)) - lower) });
+      if (b.upTo !== null) lower = b.upTo;
+    }
+    return { kind: "ok", input: amount, rows, total };
+  } catch (err) {
+    if (err instanceof Unsupported) return { kind: "unsupported", reasons: err.reasons };
+    throw err;
+  }
+}
+
 /** Evaluate the requested rules. Returns `unsupported` instead of a guess. */
 export function evaluate(pack: RulePack, input: EvalInput): EvalResult {
   const scoped = normalizeFacts(pack, input.facts, input.period);
