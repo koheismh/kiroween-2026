@@ -29,6 +29,13 @@
             "excludeMonthDays": [
               "04-01"
             ],
+            "unverifiedMonths": [
+              { "afterYears": 3 },
+              { "afterYears": 12, "firstOnOrAfter": "03-31" },
+              { "afterYears": 15, "firstOnOrAfter": "03-31" },
+              { "afterYears": 18, "firstOnOrAfter": "03-31" },
+              { "afterYears": 22, "firstOnOrAfter": "03-31" }
+            ],
             "notAfterPeriod": true
           },
           "supported": {

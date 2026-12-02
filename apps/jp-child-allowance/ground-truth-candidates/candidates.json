@@ -1,5 +1,5 @@
 {
-  "note": "Agent-suggested examples derived from the cited sources. NOT attested ground truth. No gate uses them. A human must verify each one against the official source and move it to ground-truth/ via the attest command (task 7.3). Amounts are monthly yen for the household. Boundary months for the age-3 step are not covered.",
+  "note": "Agent-suggested examples derived from the cited sources. NOT attested ground truth. No gate uses them. A human must verify each one against the official source and move it to ground-truth/ via the attest command (task 7.3). Amounts are monthly yen for the household. Boundary months for the age-3 step and the age-window edges return UNVERIFIED_CASE (see the unsupported list).",
   "examples": [
     {
       "id": "jp-1-pre-under3",
@@ -99,18 +99,31 @@
       "period": "2024-10-01",
       "knowledgeDate": "2024-12-01",
       "expected": { "monthlyAllowanceYen": 20000 }
-    },
-    {
-      "id": "jp-12-replay-before-reform-known",
-      "description": "Historical replay: October 2024 estimated with knowledge from 2024-06-30 uses the old rules",
-      "source": "temporal model: the reform page was first captured on 2024-07-31",
-      "facts": { "recipientIncomeYen": 3000000, "dependents": 3, "children": [{ "birthDate": "2014-05-05" }, { "birthDate": "2016-07-07" }, { "birthDate": "2018-02-02" }] },
-      "period": "2024-10-01",
-      "knowledgeDate": "2024-06-30",
-      "expected": { "monthlyAllowanceYen": 35000, "paymentsPerYear": 3 }
     }
   ],
   "unsupported": [
+    {
+      "id": "jp-12-replay-before-reform-known",
+      "description": "Historical replay: October 2024 with knowledge from 2024-06-30. The post-reform version has only a snapshot upper bound (2024-07-31) as knownFrom, so no number is shown",
+      "facts": { "recipientIncomeYen": 3000000, "dependents": 3, "children": [{ "birthDate": "2014-05-05" }, { "birthDate": "2016-07-07" }, { "birthDate": "2018-02-02" }] },
+      "period": "2024-10-01",
+      "knowledgeDate": "2024-06-30",
+      "expectedCodes": ["UNVERIFIED_CASE"]
+    },
+    {
+      "id": "jp-u8-age-3-month",
+      "facts": { "recipientIncomeYen": 3000000, "dependents": 1, "children": [{ "birthDate": "2021-10-01" }] },
+      "period": "2024-10-01",
+      "knowledgeDate": "2024-12-01",
+      "expectedCodes": ["UNVERIFIED_CASE"]
+    },
+    {
+      "id": "jp-u9-age-15-window-closing-month",
+      "facts": { "recipientIncomeYen": 3000000, "dependents": 1, "children": [{ "birthDate": "2008-06-06" }] },
+      "period": "2024-03-01",
+      "knowledgeDate": "2024-06-30",
+      "expectedCodes": ["UNVERIFIED_CASE"]
+    },
     {
       "id": "jp-u7-born-after-period",
       "facts": { "recipientIncomeYen": 3000000, "dependents": 1, "children": [{ "birthDate": "2024-10-02" }] },

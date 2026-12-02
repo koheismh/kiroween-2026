@@ -61,6 +61,20 @@ type Obj = Record<string, unknown>;
 
 // ---- scope check -------------------------------------------------------------
 
+/**
+ * Target year-month (`YYYY-MM`) of one `unverifiedMonths` entry for date `d`.
+ * Without `firstOnOrAfter`: the month of the `afterYears`-th anniversary.
+ * With `firstOnOrAfter` (`MM-DD`): the month of the first MM-DD on or after that anniversary.
+ * Only months are compared, so February 29 needs no special case.
+ */
+export function unverifiedTargetMonth(d: string, u: { afterYears: number; firstOnOrAfter?: string | undefined }): string {
+  const year = Number(d.slice(0, 4)) + u.afterYears;
+  const pad = (n: number) => String(n).padStart(4, "0");
+  if (u.firstOnOrAfter === undefined) return `${pad(year)}-${d.slice(5, 7)}`;
+  const endYear = monthDay(d) <= u.firstOnOrAfter ? year : year + 1;
+  return `${pad(endYear)}-${u.firstOnOrAfter.slice(0, 2)}`;
+}
+
 function checkScalar(spec: ScalarFactSpec, v: unknown, path: string, period: string, out: Reason[]): boolean {
   const bad = (code: string, message: string) => {
     out.push({ code, path, message });
@@ -87,6 +101,12 @@ function checkScalar(spec: ScalarFactSpec, v: unknown, path: string, period: str
       if (spec.max !== undefined && v > spec.max) return bad("FACT_OUT_OF_SCOPE", `must be on or before ${spec.max}`);
       if (spec.excludeMonthDays?.includes(monthDay(v))) return bad("FACT_OUT_OF_SCOPE", `dates on ${monthDay(v)} are not supported`);
       if (spec.notAfterPeriod && isIsoDate(period) && v > period) return bad("DATE_AFTER_PERIOD", `must not be after the evaluation period ${period}`);
+      if (spec.unverifiedMonths && isIsoDate(period)) {
+        const month = period.slice(0, 7);
+        if (spec.unverifiedMonths.some((u) => unverifiedTargetMonth(v, u) === month)) {
+          return bad("UNVERIFIED_CASE", "the evaluation month is a month the project records list as not verified against the sources for this date");
+        }
+      }
       return true;
   }
 }
@@ -222,6 +242,18 @@ function evalRule(ruleId: string, ctx: Ctx): Scalar {
   const versions: RuleVersionT[] = ctx.pack.rules.filter((r) => r.ruleId === ruleId);
   const v = resolveVersion(versions, ctx.period, ctx.knowledgeDate);
   if (!v) return stop("NO_RULE_FOR_PERIOD", `no version of rule ${ruleId} covers ${ctx.period} with knowledge as of ${ctx.knowledgeDate}`, ruleId);
+  // Case (c): a version whose knownFrom is only an upper bound (snapshot date) may already have been knowable.
+  const maybeKnown = versions.find(
+    (w) =>
+      w !== v &&
+      w.knownFromBasis === "snapshot-upper-bound" &&
+      w.knownFrom > ctx.knowledgeDate &&
+      w.appliesFrom <= ctx.period &&
+      (w.appliesTo === undefined || w.appliesTo >= ctx.period),
+  );
+  if (maybeKnown) {
+    return stop("UNVERIFIED_CASE", `version ${maybeKnown.versionId} of rule ${ruleId} covers ${ctx.period} and its knownFrom ${maybeKnown.knownFrom} is only a snapshot upper bound, so it may already have been knowable on ${ctx.knowledgeDate}`, ruleId);
+  }
   if (ctx.active.has(ruleId)) return stop("RULE_CYCLE", "rule references form a cycle", ruleId);
   ctx.active.add(ruleId);
   const value = evalExpr(v.expr, ctx, {}, `${ruleId}@${v.versionId}`);

@@ -60,6 +60,14 @@ const DateFact = z
     max: isoDate.optional(),
     excludeMonthDays: z.array(z.string().regex(/^\d{2}-\d{2}$/)).optional(),
     notAfterPeriod: z.boolean().optional(),
+    /** Evaluation months known to be unverified for this date (see `unverifiedTargetMonth`). */
+    unverifiedMonths: z
+      .array(
+        z
+          .object({ afterYears: z.number().int().min(0), firstOnOrAfter: z.string().regex(/^\d{2}-\d{2}$/).optional() })
+          .strict(),
+      )
+      .optional(),
     ...common,
   })
   .strict();
