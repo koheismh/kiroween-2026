@@ -191,6 +191,25 @@
         "chatSessionId": "sess_943d3d54-ae4e-427f-93b4-6462a8667518",
         "timestamp": 1796024532018
       }
+    ],
+    "8.5 Later, before the Crew reviewer reads real reports: align the Crew `rule-change-review` skill with `GateReport`, using the three real S5 reports and their matching packs. Not started. Do not execute until the developer starts it.": [
+      {
+        "executionId": "9fe2dd99-3e08-438b-bd18-005e0664b457",
+        "chatSessionId": "sess_dfbc6a3d-98e1-45af-b4ad-8d1fa58d19d7",
+        "timestamp": 1796030120831
+      },
+      {
+        "executionId": "9fe2dd99-3e08-438b-bd18-005e0664b457",
+        "chatSessionId": "sess_dfbc6a3d-98e1-45af-b4ad-8d1fa58d19d7",
+        "timestamp": 1796055218385
+      }
+    ],
+    "8. S5: Agent-drafted proposal from a real diff (box: 2 h; depends on 5, 6, 7) - not started. Not executed until the developer starts it.": [
+      {
+        "executionId": "9fe2dd99-3e08-438b-bd18-005e0664b457",
+        "chatSessionId": "sess_dfbc6a3d-98e1-45af-b4ad-8d1fa58d19d7",
+        "timestamp": 1796055221102
+      }
     ]
   }
 }
