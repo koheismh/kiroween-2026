@@ -4,7 +4,16 @@ import siteIndex from "virtual:site-index";
 import "@shared/base.css";
 import "./landing.css";
 import { ApprovalBadge, BuildBanner, Disclaimer, SiteHeader } from "@shared/components.tsx";
-import { appTitle, CFA_COPYRIGHT_URL, CREW_REVIEWS, leadFigures, REPO_URL, type Figure } from "./view.ts";
+import {
+  appTitle,
+  CFA_COPYRIGHT_URL,
+  CREW_REVIEWS,
+  leadFigures,
+  REPO_URL,
+  workedExample,
+  type Figure,
+  type WorkedExample,
+} from "./view.ts";
 import { pairTitle } from "./pairs.ts";
 
 const apps = siteIndex.apps;
@@ -117,6 +126,53 @@ function Workflow() {
   );
 }
 
+function Worked() {
+  const examples = apps.map((a) => workedExample(a, figureFor(a.appId))).filter((x): x is WorkedExample => x !== undefined);
+  if (examples.length === 0) return null;
+  return (
+    <section class="stack">
+      <h2>Worked examples</h2>
+      <p class="section-lead">
+        One attested before/after pair per app, with a passage from the official snapshot behind the new rule. The quote is in the
+        original language. The English text is a non-official translation.
+      </p>
+      <div class="two-col">
+        {examples.map((ex) => (
+          <div class="card" key={ex.figure.appId}>
+            <h3>{appTitle(ex.figure.appId).name}</h3>
+            <p class="small muted">{pairTitle(ex.figure.row.pairId)}</p>
+            <p>
+              Old result: <strong>{ex.figure.before}</strong>. New result: <strong>{ex.figure.after}</strong> ({ex.figure.meta.label},{" "}
+              {ex.figure.meta.per}). Synthetic case.
+            </p>
+            <p class="small muted">
+              Source passage ({ex.publisher}, snapshot <code>{ex.snapshotId}</code>; rule citation <code>{ex.citationId}</code>):
+            </p>
+            <blockquote class="quote">{ex.quote}</blockquote>
+            {ex.translation ? (
+              <>
+                <p class="small muted">Non-official English translation:</p>
+                <blockquote class="quote">{ex.translation}</blockquote>
+              </>
+            ) : (
+              <p class="small muted">The source is in English; no translation is needed.</p>
+            )}
+            {ex.interpretation && (
+              <p class="small">
+                <strong>Project interpretation (non-official):</strong> {ex.interpretation}
+              </p>
+            )}
+            <p class="small muted">
+              The check confirms the quote exists in the snapshot. It does not verify legal interpretation.{" "}
+              <a href={ex.url}>Archived source</a>
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function Approval() {
   return (
     <section class="stack">
@@ -177,9 +233,14 @@ function Honesty() {
           labeled non-official.
         </li>
         <li>
-          Kiro use: an agent drafted the first US proposal and it failed the citation gate; the developer edited four quotes by hand.
+          Kiro use: a Kiro agent drafted the first US proposal (an experiment, not the production pack). The unedited proposal failed
+          the citations gate: four copied quotes were corrupted (text-encoding damage). After that, the developer directed an edit
+          of those four quotes, which an agent script carried out by restoring them from the baseline pack. The corrected candidate
+          then passed all three gates. It was not an agent self-correction, so the experiment counts as partial.
+        </li>
+        <li>
           Ground-truth examples were derived with ChatGPT from official snapshots, then attested by the developer after targeted
-          checks. They were not blind.
+          checks. The process was not blind.
         </li>
       </ul>
     </section>
@@ -200,6 +261,7 @@ function App() {
       <Hero />
       <main class="container stack">
         <Workflow />
+        <Worked />
         <Approval />
         <Reuse />
         <Honesty />

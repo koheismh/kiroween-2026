@@ -42,3 +42,5 @@
 .pos { color: var(--c-ok); font-weight: 600; }
 .neg { color: var(--c-danger); font-weight: 600; }
 td .small { display: block; }
+
+.quote { margin: 0.25rem 0 0.75rem; padding: 0.5rem 0.75rem; border-left: 3px solid var(--border, #bbb); overflow-wrap: anywhere; white-space: pre-wrap; font-size: 0.9rem; max-height: 14rem; overflow: auto; }

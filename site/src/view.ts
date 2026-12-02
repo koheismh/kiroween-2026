@@ -59,6 +59,46 @@ export function leadFigures(apps: AppSiteData[]): Figure[] {
   return out;
 }
 
+export interface WorkedExample {
+  figure: Figure;
+  citationId: string;
+  snapshotId: string;
+  publisher: string;
+  url: string;
+  quote: string;
+  /** null when the source is already English or no translation exists. */
+  translation: string | null;
+  interpretation: string;
+}
+
+const NOT_APPLICABLE = /^not applicable/i;
+
+/**
+ * Worked example for one app: the lead figure plus one evidence entry from the snapshot behind the "after" result.
+ * Everything is read from site data. Entries naming the figure's output come first, then entries that mention money.
+ * Returns undefined when there is no figure or no matching evidence.
+ */
+export function workedExample(app: AppSiteData, figure: Figure | undefined): WorkedExample | undefined {
+  if (!figure) return undefined;
+  const snap = figure.row.afterRef.sourceId;
+  const pool = app.evidence.filter((e) => e.snapshotId === snap);
+  if (pool.length === 0) return undefined;
+  const score = (e: (typeof pool)[number]): number =>
+    (e.ruleVersion.startsWith(`${figure.row.output}@`) ? 2 : 0) + (/yen|\$|dollar/i.test(e.translation ?? e.quote) ? 1 : 0);
+  const best = pool.reduce((a, b) => (score(b) > score(a) ? b : a));
+  const tr = best.translation;
+  return {
+    figure,
+    citationId: best.citationId,
+    snapshotId: best.snapshotId,
+    publisher: best.publisher,
+    url: best.url,
+    quote: best.quote,
+    translation: tr && !NOT_APPLICABLE.test(tr) ? tr : null,
+    interpretation: best.interpretation ?? "",
+  };
+}
+
 /** Rows grouped by output key, keeping the report's order. Never sums across rows. */
 export function groupByOutput(app: AppSiteData): { output: string; meta: OutputMeta | undefined; rows: ImpactRow[] }[] {
   const order: string[] = [];

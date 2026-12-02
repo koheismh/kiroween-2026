@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AppSiteData, OutputMeta } from "@changeling/core";
-import { formatDelta, formatValue, groupByOutput, leadFigures } from "./view.ts";
+import { formatDelta, formatValue, groupByOutput, leadFigures, workedExample } from "./view.ts";
 
 const usd: OutputMeta = { label: "Tax", unit: "USD", scale: 100, per: "per tax year" };
 const jpy: OutputMeta = { label: "Allowance", unit: "JPY", scale: 1, per: "per month" };
@@ -49,5 +49,18 @@ describe("leadFigures and groupByOutput", () => {
   it("groups rows by output key", () => {
     const g = groupByOutput(app("a", [row("m", 1, 2), row("c", 3, 6), row("m", 4, 5)]));
     expect(g.map((x) => [x.output, x.rows.length])).toEqual([["m", 2], ["c", 1]]);
+  });
+});
+
+describe("workedExample", () => {
+  const ev = (citationId: string, ruleVersion: string, snapshotId: string, translation: string | null) => ({
+    citationId, ruleVersion, snapshotId, sha256: "x", url: "u", publisher: "p", quote: "q-" + citationId, translation, interpretation: "i", unresolved: [],
+  });
+  it("picks evidence from the after snapshot, prefers the output, and drops 'not applicable' translations", () => {
+    const a = { ...app("x", [row("m", 1, 2)]), evidence: [ev("a", "m@1", "other", "t"), ev("b", "z@1", "s", "no money"), ev("c", "m@2", "s", "not applicable, source is English")] } as unknown as AppSiteData;
+    const ex = workedExample(a, leadFigures([a])[0]);
+    expect(ex?.citationId).toBe("c");
+    expect(ex?.translation).toBeNull();
+    expect(workedExample(a, undefined)).toBeUndefined();
   });
 });
