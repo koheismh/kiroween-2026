@@ -21,11 +21,11 @@ import { checkGroundTruthSnapshot, readGroundTruthSnapshot } from "@changeling/c
 import type { AppRoot } from "./approval.ts";
 
 export class ImpactBuildError extends Error {
-  constructor(
-    message: string,
-    readonly problems: string[],
-  ) {
+  readonly problems: string[];
+
+  constructor(message: string, problems: string[]) {
     super(`${message}: ${problems.join("; ")}`);
+    this.problems = problems;
     this.name = "ImpactBuildError";
   }
 }
