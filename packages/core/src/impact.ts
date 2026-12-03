@@ -35,7 +35,7 @@ export interface ImpactRow {
 
 export interface ImpactReport {
   appId: string;
-  labels: ["historical replay", "synthetic cases (invented households; results checked against official sources)"];
+  labels: ["historical replay", "synthetic cases (invented households; expected values derived with ChatGPT's help, attested by the developer against official sources, spot-checked, not blind)"];
   rows: ImpactRow[]; // one per pair and compared output key
   counts: Record<string, { changed: number; unchanged: number }>; // per output key; the only aggregate
 }
@@ -148,7 +148,7 @@ export function buildImpactReport(
     ok: true,
     report: {
       appId: pack.appId,
-      labels: ["historical replay", "synthetic cases (invented households; results checked against official sources)"],
+      labels: ["historical replay", "synthetic cases (invented households; expected values derived with ChatGPT's help, attested by the developer against official sources, spot-checked, not blind)"],
       rows,
       counts: orderedCounts,
     },

@@ -32,7 +32,7 @@ function app(appId: string, rows: ReturnType<typeof row>[]): AppSiteData {
   return {
     appId,
     outputs: { m: jpy, c: count },
-    impact: { appId, labels: ["historical replay", "synthetic cases (invented households; results checked against official sources)"], rows, counts: {} },
+    impact: { appId, labels: ["historical replay", "synthetic cases (invented households; expected values derived with ChatGPT's help, attested by the developer against official sources, spot-checked, not blind)"], rows, counts: {} },
   } as unknown as AppSiteData;
 }
 
