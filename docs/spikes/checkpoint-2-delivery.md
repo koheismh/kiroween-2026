@@ -100,3 +100,29 @@ ot-approved (no-record). This is the expected state before the developer runs p
 - Finding: existing RC build tests without an explicit timeout hit the 5 s Vitest default when a fifth build-heavy file runs in parallel. `tests/rc/build-sandbox.ts` now sets `testTimeout` 300 s (builds already had a 240 s spawn timeout). No assertion changed.
 - Checks: `npm run test:rc` 11 files, 115 passed; `npm test` 43 files, 388 passed; `npm run build:dev` exit 0 (both `not-approved`); `npm run build:release` exit 1, refused (`no-record`), `dist/` and `.build-tmp-release/` absent.
 - NOT verified / not done: evidence and impact builders still re-read `pack.json` from disk after verification (red-team note under S2); a concurrent writer could change evidence or impact rows, not the embedded pack. Not changed in this task. S3 and S4 untouched.
+## 2026-12-03 Task 7.6 part 2: judge comprehension and close-out
+### Comprehension changes (from `docs/spikes/checkpoint-2-delivery-reviews/honesty-and-judge.md`, J1 to J8)
+- Landing page: one-sentence introduction and three short "why it matters" lines at the top (`site/src/copy.ts`, J1). Jargon is glossed or replaced: gates ("automatic checks"), ground-truth lock, rule pack, Kiro Crew ("an AI review assistant in a separate repository"), jidō teate, SHA-256 ("fingerprint"), plus a collapsed glossary (J4).
+- One reform card per app inside the before/after figure cards, in normal-size text: JP (income limit no longer applies, flagged as inferred; eligibility to high school age; higher third-child amount; payments every two months; from October 2024) and US (2025 standard deduction for single filers $15,000 to $15,750, law signed July 4, 2025). Each says "Historical replay on a synthetic household". Statements follow `evidence-text.json` (J2).
+- Replay presets: each app has "Before the change is known" and "After the change is known" buttons, and reads `?preset=before|after` on load (unknown values ignored). The household, period and knowledge date come from the attested examples of pairs JP-01-02 and US-01-02 (read-only imports of `impact-pairs.json` and the ground-truth files); no expected output is stored in code. Landing cards link to each preset. A hint tells the judge to move "as known on" (J6, J8). Buttons renamed "Try the Japan/US example".
+- Approval meaning (one sentence, `APPROVAL_MEANING`): developer's digital signature over pack, gate report and ground-truth lock; not legal certification, not a government endorsement; the developer can sign their own work; detects later modification only. Shown on the landing approval section, in the workflow step, in both apps (helper text and tooltip), and in the README trust boundary (J3). Non-approved builds add "This build is not approved, so the signature has not been checked."
+- Layout: workflow section collapsed in `<details>`, order now approval, apps, worked examples, workflow, glossary, honesty. Impact page: lead shortened, extra explanation and per-row Sources collapsed (J5, J7).
+- Also: JP replay hint now says saved-page dates are upper bounds (S6); US "approved production pack" wording already replaced by "production pack embedded in this build" (S1); "proof of reuse" became "evidence of reuse" (M2); "Archived source" became "Source page" (M3).
+- Tests: `apps/*/web/src/presets.test.ts` (each preset evaluates to the same values as `buildImpactData` rows for JP-01-02 and US-01-02; unknown `preset` values fall back) and `site/src/copy.test.ts`.
+### Checks
+- `npm run typecheck` exit 0. `npm test`: 46 files, 400 tests passed. `npm run test:rc`: 11 files, 115 passed. `npm run build:dev`: exit 0, both apps `not-approved`. `npm run build:release`: exit 1, refused (`no-record` for both apps); `dist/` and `.build-tmp-release/` absent.
+- 360 px check: headless Edge via playwright-core in `%TEMP%\pwrev` (outside the repo), against `dist-dev`. No horizontal overflow (scrollWidth equals clientWidth) at 360 and 1280 px on landing, impact, both apps, and both apps with `?preset=` (including an unknown value). No page errors. In the browser, JP buttons gave 35,000 yen then 50,000 yen, US buttons gave $15,000.00 / $3,961.50 then $15,750.00 / $3,871.50, `?preset=after` loaded the JP after state. Screenshot not looked at by a human.
+### Deferred limitations (not fixed here)
+- S3: on Windows a locked `dist` file can make the delete fail with EPERM and leave stale output.
+- S4: `outputs.json`, `evidence-text.json` and `impact-pairs.json` are outside the approval digest.
+- Evidence and impact builders re-read `pack.json` after verification.
+- The landing bundle is not checked for the presence of a pack digest (only the two app bundles are).
+- The guard hook matcher omits `control_pwsh_process`.
+- Guard bypasses: wildcards, trailing dot, `>nul\..`, parent-directory operations, string-built commands.
+- Evidence views list every citation of a used rule version.
+- Remaining translation should-fix items (SF-1, SF-3 to SF-8 above).
+- `requirements.md` 7.2 still has the old ground-truth wording; this is the developer's call.
+- Browser WebCrypto re-verification is deferred.
+- Not verified: Firefox, Safari, a real phone, keyboard and screen-reader use.
+### Status
+- CP3: waiting for the developer's `approve` of both apps. Then run `npm run build:release`. Task 7.6 is not marked complete.

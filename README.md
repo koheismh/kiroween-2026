@@ -42,6 +42,8 @@ Set `CHANGELING_TRUSTED_KEY_ID=<key id>` to pin the approver key from outside th
 ## Approval trust boundary
 An approval is a valid Ed25519 signature over the canonical digests of the rule pack, the gate report, and the ground-truth lock. Canonical digests ignore formatting-only changes (whitespace, key order, line endings); content changes and unparseable files change the digest or fail. The loader recomputes the digests, then trusts the approver public key only if its key id (SHA-256 of the SPKI DER) matches a trust anchor: `apps/<app>/trust-anchor.json` (outside `approvals/`), an out-of-band key id given by the verifier (`--trust-key-id` or `CHANGELING_TRUSTED_KEY_ID` for `verify`; `CHANGELING_TRUSTED_KEY_ID` for the site build), or both. With no anchor it fails closed.
 
+In plain terms: approval is the project developer's digital signature over the rule pack, the gate report and the ground-truth lock. It is not legal certification and not an endorsement by any government agency. The developer can sign their own work; the signature only detects later modification.
+
 Verification happens **at build time**. Release builds refuse unapproved packs. Browser re-verification is deferred and not claimed.
 
 This detects: silent modification of a pack, gate report, or lock after approval; edits by an agent that lacks the passphrase; and replacing the public key without also changing the anchor.
@@ -84,6 +86,15 @@ Roles are the agent's reading of the snapshot names; see each `meta.json`.
 - No real approval exists from agent work: `approve` is a developer step.
 - Firefox and Safari; guard hook in Autopilot and spec sub-agent sessions; passphrase strength and key backup.
 - Public availability of the Crew repository.
+
+## Known limitations
+Full list with causes and status: `docs/spikes/checkpoint-2-delivery.md` (entry "Task 7.6 part 2").
+- Build integrity: on Windows a locked `dist` file can leave stale output; evidence and impact builders re-read `pack.json` after verification; the landing bundle digest presence is not checked.
+- Approval scope: `outputs.json`, `impact-pairs.json` and `web/evidence-text.json` are outside the signature.
+- Guard hook: its matcher omits `control_pwsh_process`, and it can be bypassed (wildcards, trailing dot, parent-directory operations, string-built commands). It is a safeguard, not a boundary.
+- Evidence views list every citation of a used rule version, and some translation items remain open.
+- Browser-side signature re-verification is deferred.
+- Not tested: Firefox, Safari, a real phone.
 
 ## Fallback
 If both apps are not running on approved packs by Dec 3 23:00 JST, this delivery ships build-time verification only plus a generated static impact page, and this README will say so. TODO(Developer): delete this section or state the outcome.

@@ -112,11 +112,11 @@ Finalized 2026-12-03 with the Developer's refinements (requirements.md, Introduc
   - [x] 7.4 CP2: merge wave 3 (integrator)
     - Merge C (4.2), D (5.2), E (6.2); RC_Suite green; UI smoke at 360 px in headless Edge or Chrome; third-party request scan; Record; push
     - _Requirements: 10.12, 10.13, 11.2, 15.10_
-  - [-] 7.5 Independent review wave (parallel, read-only)
+  - [x] 7.5 Independent review wave (parallel, read-only)
     - `semantic_reviewer` on the delivery diff; a red-team agent that tries to make a release build pass with unapproved or altered packs in temp copies; an honesty reviewer for site and README text against the records and steering; a translation reviewer for the JP quotes; `validation` once at the end
     - Findings go to the integrator; no reviewer edits files
     - _Requirements: 13.4, 14.7_
-  - [ ] 7.6 Fix pass and CP3 local completion (Dec 3, 23:00 JST)
+  - [-] 7.6 Fix pass and CP3 local completion (Dec 3, 23:00 JST)
     - Fixes by file owner in parallel; RC_Suite and full tests green; `build:release` green with both apps `verified`; if a pack changed, the Developer re-approves first
     - If both apps are not running locally on approved packs, apply the fallback and state it in the README
     - Record with commands, outcomes, deferrals, and what was not verified; commit and push by file name
