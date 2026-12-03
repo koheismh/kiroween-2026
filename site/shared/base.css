@@ -106,7 +106,8 @@ pre {
 }
 .site-header .container { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; }
 .site-header nav { display: flex; flex-wrap: wrap; gap: var(--space-4); }
-.site-header .brand { font-weight: 700; color: var(--c-text); text-decoration: none; }
+.site-header .brand { font-weight: 700; color: var(--c-text); text-decoration: none; display: inline-flex; align-items: center; gap: var(--space-2); }
+.brand-icon { width: 1.5rem; height: 1.5rem; flex: none; }
 .site-footer { border-top: 1px solid var(--c-border); margin-top: var(--space-6); color: var(--c-muted); font-size: 0.875rem; }
 
 /* Build-mode banner (shown on every page) */

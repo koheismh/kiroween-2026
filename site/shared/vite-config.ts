@@ -61,6 +61,8 @@ export function makeConfig(opts: { root: string; dataFile?: string; inputs?: str
   return defineConfig({
     root: opts.root,
     base: "./",
+    // One shared public dir: favicon.svg is copied to every build output root (site and each app).
+    publicDir: resolve(SITE_DIR, "shared", "public"),
     plugins: [preact(), siteDataPlugin(opts.dataFile)],
     resolve: { alias: { "@shared": resolve(SITE_DIR, "shared") } },
     server: { fs: { allow: [resolve(SITE_DIR, ".."), ] } },
