@@ -159,7 +159,7 @@ Selects the Evidence_Entries whose `ruleVersion` appears in the result trace. La
 
 ### Path_Guard
 
-Path-segment check unchanged (any field, any tool in the matcher). New: for shell tools only (`execute_pwsh`, `execute_bash`, or any input with a `command` field when the tool name is unknown), ask when the input contains `attest`, `approve`, or `keygen` as a word. Tests run the script with payloads (`scripts/guard-protected-paths.test.ts`).
+The script classifies each call (implemented in 71a9cfc, same rules as Requirement 8). File tools (write, append, replace, delete, move): ask only when a path field names a `ground-truth` or `approvals` segment, the trust anchor, or an approver key file; content fields (`text`, `oldStr`, `newStr`, `content`) are never inspected. Shell tools (`execute_pwsh`, `execute_bash`, or any input with a `command` field when the tool name is unknown): ask when any field other than `description` or `explanation` references `CHANGELING_PASSPHRASE` or the approver private key; ask when the command mentions `attest`, `approve`, `keygen`, the CLI entry point, or a protected path, unless every command segment is an allowlisted read-only inspection or test/build command with no redirection, subshell, script block, or wrapper; ask for any command it cannot parse (fail closed). Input that names only `ground-truth-candidates` gets no decision. Tests run the script with payloads (`scripts/guard-protected-paths.test.ts`).
 
 ### Documents
 
@@ -194,7 +194,7 @@ The report type has no sum or average fields; every row carries one output key o
 **Validates: Requirements 7.5, 7.6, 10.14**
 
 ### Property 7: Guard asks on protected input
-For any tool input with a `ground-truth` or `approvals` path segment in any field, and for any shell input with `attest`, `approve`, or `keygen` as a word, the guard returns `ask`. For input whose only protected-looking text is `ground-truth-candidates`, and for file-tool input that only mentions the command words, it returns no decision.
+For any file-tool call whose path field names a `ground-truth` or `approvals` segment, the trust anchor, or an approver key file, the guard returns `ask`. For any shell input with a passphrase or private-key reference in a field other than `description` or `explanation`, and for any shell command that mentions `attest`, `approve`, `keygen`, the CLI entry point, or a protected path and is not entirely allowlisted read-only or test/build segments (or cannot be parsed), it returns `ask`. For input whose only protected-looking text is `ground-truth-candidates`, for file-tool content fields that mention the command words, and for allowlisted read-only and test/build shell commands, it returns no decision.
 **Validates: Requirements 8.1, 8.2, 8.3, 8.4**
 
 ### Property 8: Known unverified cases have no number

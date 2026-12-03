@@ -34,3 +34,14 @@
 - The Path_Guard hook inside a real Kiro session (tested only by running the script with sample payloads).
 - Approval: both apps are `not-approved (no-record)`. `approve` is a developer step and was not run.
 - Status: CP1a and CP1 agent-side checks pass. Release build refusal is the expected state until the developer runs `approve`.
+
+## 2026-12-03 CP1 entry (task 7.3, integrator)
+- Wave 2 work is integrated in the single tree on main. Nothing changed after fca2564 except design.md (Path_Guard section and Property 7 aligned with the 71a9cfc classifier and Requirement 8) and spec status files, so the 7.2 results above stand. 	est:rc and uild:release were not re-run (verified by git diff --stat fca2564 HEAD being empty before these edits).
+- RC suite: green (110 tests, from 7.2).
+- 
+pm run build:release refuses with both apps 
+ot-approved (no-record). This is the expected state before the developer runs pprove.
+- NOT verified: the "then reports verified for both apps" part of task 7.3. It is blocked on the developer's pprove step. pprove, ttest, and keygen were not run.
+- alidate_spec_format on design.md reports one error, a missing "Data Models" section. It is not caused by this edit and was not changed.
+- The JP and US packs are frozen from here. Any pack change requires the developer to re-run pprove for that app.
+- Status: CP1 agent-side checks done; approval pending.

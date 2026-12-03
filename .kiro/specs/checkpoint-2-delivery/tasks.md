@@ -102,11 +102,11 @@ Finalized 2026-12-03 with the Developer's refinements (requirements.md, Introduc
   - [x] 7.1 Write the RC_Suite from the spec (lane R1; does not implement features; wave 1 for RC-3, RC-5, RC-7, RC-10; wave 2 for RC-1, RC-2, RC-4, RC-6, RC-8)
     - Black-box tests in `tests/rc/` against the contracts in the design; temp directories and temporary keys only
     - _Requirements: 15.10, 4.9, 7.4, 16.1, 3.13, 2.4_
-  - [-] 7.2 CP1a: merge wave 1 (integrator)
+  - [x] 7.2 CP1a: merge wave 1 (integrator)
     - Protected-path diff check per lane; merge S, G, K, A3, A2, A1, R1 in that order; typecheck, tests, `build:dev`, `build:release` (expected refusal), gates read-only; Record; push
     - Pack freeze: after this merge the JP pack must not change unless a review finds a correctness defect
     - _Requirements: 15.7, 15.10, 15.11_
-  - [ ] 7.3 CP1: merge wave 2 (integrator)
+  - [-] 7.3 CP1: merge wave 2 (integrator)
     - Merge B1, B2, A2 (3.3), C (4.1), D (5.1), E (6.1), R1 (wave 2 tests); RC_Suite green; `build:release` refuses until the Developer approves, then reports `verified` for both apps; Record; push
     - _Requirements: 4.8, 15.10, 15.11_
   - [ ] 7.4 CP2: merge wave 3 (integrator)
