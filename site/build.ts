@@ -38,6 +38,11 @@ function gitCommit(): string {
 
 async function main(): Promise<void> {
   const { mode, dataOnly } = parseArgs(process.argv.slice(2));
+  // Release: drop any previous deployable output first, so a refused or failed run leaves none.
+  if (mode === "release") {
+    rmSync(resolve(ROOT, "dist"), { recursive: true, force: true });
+    rmSync(resolve(ROOT, ".build-tmp-release"), { recursive: true, force: true });
+  }
   const commit = gitCommit();
   const roots: AppRoot[] = APP_IDS.map((appId) => ({ appId, dir: resolve(ROOT, "apps", appId) }));
   // Approval first: pack and approval inputs are read once, and a release refuses before any other work.
@@ -77,7 +82,6 @@ async function main(): Promise<void> {
 
   const finalDir = resolve(ROOT, mode === "release" ? "dist" : "dist-dev");
   const outDir = mode === "release" ? resolve(ROOT, ".build-tmp-release") : finalDir;
-  if (mode === "release") rmSync(finalDir, { recursive: true, force: true });
   rmSync(outDir, { recursive: true, force: true });
 
   const projects = [
