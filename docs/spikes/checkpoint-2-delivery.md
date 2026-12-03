@@ -57,3 +57,38 @@ ot-approved (no-record). This is the expected state before the developer runs p
 - Checks after the fix: `npm test` 41 files, 381 tests passed; `npm run build:dev` succeeded.
 - NOT verified: Firefox, Safari, a real phone or touch scrolling, widths between 360 and 1280, the release build (`build:release` still needs the developer's `approve`), keyboard and screen reader use, visual quality beyond the screenshots (not reviewed by a human).
 - Status: CP2 browser smoke done, one layout defect fixed.
+
+## 2026-12-03 Review wave entry (task 7.5, integrator)
+- Reviewers (four, all read-only, no reviewer edited a file or ran approve/attest/keygen): (1) `semantic_reviewer` on `cc48fe4..HEAD`; (2) red-team worker trying to get a release `dist/` from unapproved or altered packs, in a temp copy of the repo with a temporary key; (3) honesty and first-time-judge worker, headless Edge at 1280 and 360 px against the dev build; (4) translation and evidence-relevance worker (JP quotes against the saved snapshots).
+- Model selection could not be set from the orchestrator, so "Opus where available" was NOT verifiable; the model each reviewer used is unknown.
+- Review files: copied unchanged to `docs/spikes/checkpoint-2-delivery-reviews/` (`semantic.md`, `redteam.md`, `honesty-and-judge.md`, `translation-evidence.md`; each under 40 KB). Screenshots and page text stay in gitignored `.scratch/review/`.
+- Verdicts: semantic APPROVED for the release gate with should-fix items; red-team found 1 release-blocking bypass (R1) and 4 should-fix; honesty found 2 release-blocking text items; translation found 2 release-blocking items.
+### Fixed as release-blocking
+- R1 stale `dist/` after a `tsc` failure: fixed in c9dc0f2 (`build:release` runs `site/clean-release.ts` before `tsc`), covered by rc-1b.
+- Text fixes in 51b0613: CFA licence wording (no compliance claim, no licence version named), landing workflow overclaim (only the US 2025 change ran the full workflow, result partial), ground-truth wording (derived with ChatGPT's help, spot-checked, not blind), guard hook test statement (sample payloads only), worked-example passage relevance, JP `post-2024-10#5` translation, US app "approved" wording, JP replay hint (saved-page dates are upper bounds).
+- This commit: the core `ImpactReport.labels` string in `packages/core/src/impact.ts` still said "results checked against official sources". It now uses the 51b0613 wording (expected values derived with ChatGPT's help, attested by the developer against official sources, spot-checked, not blind). Mirrored in the `site/src/view.test.ts` fixture and in `design.md`. No test asserted the old string. `requirements.md` 7.2 and the Synthetic_Case definition still carry the old wording; not changed, because acceptance criteria are the Developer's to change. Grep of `site/`, `apps/*/web`, `README.md` found no other "checked against official sources".
+- This commit: README trust boundary now states in one sentence that `outputs.json`, `impact-pairs.json` and `web/evidence-text.json` are outside the approval digest (S4; it was not stated before).
+### Deferred, should-fix, for the Developer to triage
+- S1 `build:release` ignores `CHANGELING_TRUSTED_KEY_ID` (`readTrustAnchors` called without the second argument); a self-approved pack with a replaced anchor passes.
+- S2 Vite re-reads `site/generated/*.json` after verification; needs a concurrent writer (embedded digest differed from the approved one in the red-team test). Evidence and impact builders also re-read `pack.json`.
+- S3 on Windows a locked `dist` file makes the delete fail with EPERM and leaves stale output (exit code is non-zero).
+- S4 `outputs.json`, `evidence-text.json`, `impact-pairs.json` are outside the approval digest (changed `scale` or forged translation built fine; deleted `impact-pairs.json` fails closed).
+- Hook matcher omits `control_pwsh_process`.
+- Guard bypasses: wildcards (`ground-t*`), trailing dot, `>nul\..\..`, parent-directory operations (`Remove-Item apps\...`, `git restore`, `git apply`), string-built commands.
+- Evidence views list every citation of a used rule version, not only those the result used.
+- Judge comprehension: no one-line project definition on the first screen (J1), cause of change in small grey text (J2), "approved" and digest undefined (J3), jargon (J4), long workflow section (J5), apps open into forms without a "try this" (J6), long impact page at 360 px (J7), no call to action (J8). Also honesty items A3 (JP-03-04 title says "income cap removed", an inference), README "How Kiro was used" lists only S5 failures, and steering "refuses any pack that has been modified" versus canonical digests (Developer edit).
+- Remaining translation should-fix: SF-1 US worked-example passage has no number, SF-3 no quote for removal of the 5,000-yen band, SF-4 income table header not in the quote, SF-5 "per child" unresolved text is wrong (snapshot says per child), SF-6 US enactment quote comes from a different notice, SF-7 US `knownFrom` 2024-11-04 basis label "publication" is the bulletin date, SF-8 US rates confirmed unchanged but thresholds not.
+### Minor
+- Duplicate JSON keys and `0.0` floats pass the pack check (same parsed value); gate report is tamper-checked, not re-run; `kind` heuristic in impact rows; orphan keys in `evidence-text.json` are ignored; missing-record status can mask an unparseable file; US view-model throws on missing metadata; `breakdown.ts` comment says $11,925.01; "proof of reuse" wording; "Archived source" link text for a live IRS URL; no favicon; raw `UNVERIFIED_CASE` code in result card; README `TODO` markers; translation wording nits M-1 to M-7.
+### Checks after the fixes
+- `npm run typecheck`: exit 0.
+- `npm test`: 42 files, 384 tests passed.
+- `npm run test:rc`: 10 files, 111 tests passed.
+- `npm run build:dev`: exit 0, both apps `not-approved`.
+- `npm run build:release`: exit 1, refused, both apps `not-approved (no-record)`; `dist/` and `.build-tmp-release/` absent afterwards. This is the expected state before the Developer runs `approve`.
+### NOT verified
+- Firefox, Safari, a real phone; keyboard and screen-reader use; visual quality (screenshots not looked at by a human).
+- Legal accuracy of the JP and US rules; licence terms of CFA and IRS.
+- The release build with real approvals (blocked on the Developer's `approve`).
+- Reviewer model identity. Reviewer claims were not independently re-run, except that the 7.5 fixes above passed the checks listed.
+- Status: review wave done; deferred items wait for Developer triage; task 7.6 not started.

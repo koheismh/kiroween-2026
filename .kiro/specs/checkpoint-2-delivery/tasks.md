@@ -106,13 +106,13 @@ Finalized 2026-12-03 with the Developer's refinements (requirements.md, Introduc
     - Protected-path diff check per lane; merge S, G, K, A3, A2, A1, R1 in that order; typecheck, tests, `build:dev`, `build:release` (expected refusal), gates read-only; Record; push
     - Pack freeze: after this merge the JP pack must not change unless a review finds a correctness defect
     - _Requirements: 15.7, 15.10, 15.11_
-  - [-] 7.3 CP1: merge wave 2 (integrator)
+  - [x] 7.3 CP1: merge wave 2 (integrator)
     - Merge B1, B2, A2 (3.3), C (4.1), D (5.1), E (6.1), R1 (wave 2 tests); RC_Suite green; `build:release` refuses until the Developer approves, then reports `verified` for both apps; Record; push
     - _Requirements: 4.8, 15.10, 15.11_
-  - [ ] 7.4 CP2: merge wave 3 (integrator)
+  - [x] 7.4 CP2: merge wave 3 (integrator)
     - Merge C (4.2), D (5.2), E (6.2); RC_Suite green; UI smoke at 360 px in headless Edge or Chrome; third-party request scan; Record; push
     - _Requirements: 10.12, 10.13, 11.2, 15.10_
-  - [ ] 7.5 Independent review wave (parallel, read-only)
+  - [-] 7.5 Independent review wave (parallel, read-only)
     - `semantic_reviewer` on the delivery diff; a red-team agent that tries to make a release build pass with unapproved or altered packs in temp copies; an honesty reviewer for site and README text against the records and steering; a translation reviewer for the JP quotes; `validation` once at the end
     - Findings go to the integrator; no reviewer edits files
     - _Requirements: 13.4, 14.7_

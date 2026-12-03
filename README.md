@@ -45,6 +45,7 @@ Verification happens **at build time**. Release builds refuse unapproved packs. 
 
 This detects: silent modification of a pack, gate report, or lock after approval; edits by an agent that lacks the passphrase; and replacing the public key without also changing the anchor.
 This does not defend against: a developer who controls both the key and the repository, or a single unreviewed commit that changes the public key, the anchor, and the approval record together. Review changes to `trust-anchor.json` and compare the key id with one you recorded elsewhere.
+The approval digest does not cover `outputs.json`, `impact-pairs.json`, or `web/evidence-text.json`; those files are checked by build gates and tests, not by the signature.
 Verifying a stored gate report shows it was not altered. It does not show the gates ran; `approve` recomputes the gates.
 
 **Passphrase.** The protection of `approve` is the key passphrase, not secrecy of the key file. `approve` also accepts the passphrase from `CHANGELING_PASSPHRASE`: never set that variable persistently in your shell or profile, because any process (including an agent) that can read the key file and environment could then sign. Agents must never run `approve`, `attest`, or `keygen`. A guard hook asks before shell commands that mention them; it is a safeguard, not a security boundary. The classifier was tested with sample payloads only, not inside a real Kiro session. An earlier regex version was confirmed in Default mode only.
