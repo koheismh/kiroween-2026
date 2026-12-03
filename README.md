@@ -7,6 +7,8 @@ A small TypeScript skeleton that keeps rule-based applications accurate when off
 
 source snapshot -> diff -> agent-drafted proposal -> deterministic gates -> human approval -> impact report
 
+Status of each step: snapshots, gates, approval and the impact report are implemented in `packages/core` and `site/`. The diff and the agent-drafted proposal exist only as a one-time experiment (S5, US 2025 standard deduction): the diff is a throwaway script (`spikes/s5/diff.ts`, checked on two IRS bulletins), and the production packs were not produced by this path. Reviews by the Kiro Crew reviewer are advice; only one of three reviewer runs went through the installed Crew app.
+
 - `packages/core`: domain-neutral model, evaluator, temporal rules, sources, gates, cases, approval.
 - `apps/jp-child-allowance`: Japan's October 2024 child allowance reform (eligibility, amounts, schedule changed).
 - `apps/us-tax-estimator`: narrow federal estimate for one wage earner (standard deduction and brackets), tax year 2025.
@@ -30,14 +32,35 @@ Figures are never summed or combined across outputs, apps, or currencies. Other 
 - Repository: `TODO: URL`
 
 ## Quick start
+Requires Node.js (LTS) and npm. Every script below is in the root `package.json`.
 ```
-npm install
-npm run dev            # development servers; unapproved packs allowed, marked "Not approved by the developer"
-npm run build:dev      # development build
-npm run build:release  # release build; fails unless both apps have a verified approval
+npm ci                 # install the locked dependencies
+npm run typecheck      # tsc -b packages/core, then tsc -p tsconfig.web.json
+npm test               # vitest run: unit tests and the RC_Suite (tests/rc/)
+npm run test:rc        # only the release-critical tests
+npm run dev            # landing page dev server (also dev:jp, dev:us); unapproved packs allowed, marked "Not approved by the developer"
+npm run build:dev      # development build into dist-dev/ (never deploy this)
+npm run build:release  # release build into dist/; exits 1 and leaves no dist/ unless both apps have a verified approval
 ```
-The static output is in `dist/`.
 Set `CHANGELING_TRUSTED_KEY_ID=<key id>` to pin the approver key from outside the repository; the build and `verify` then fail (`untrusted-key`) for any other key. Without it, `trust-anchor.json` in the repository is the only anchor.
+
+### Developer commands (human only)
+The CLI has no npm script. After `npm run typecheck` has built `packages/core/dist`, run it from the repository root with Node (entry point: `bin` in `packages/core/package.json`). Enter the passphrase at the hidden prompt; do not set `CHANGELING_PASSPHRASE`.
+```
+node packages/core/dist/node/bin.js attest  --app apps/jp-child-allowance
+node packages/core/dist/node/bin.js keygen  --app apps/jp-child-allowance --key <path outside the repo>
+node packages/core/dist/node/bin.js approve --app apps/jp-child-allowance --key <path outside the repo>
+node packages/core/dist/node/bin.js verify  --app apps/jp-child-allowance
+```
+Repeat with `--app apps/us-tax-estimator`. Arguments follow `packages/core/src/node/cli.ts`: `keygen` refuses a key path inside a git repository; `approve` accepts `--at YYYY-MM-DD`; `verify` accepts `--trust-key-id <hex>`. The agent that wrote this section did not execute these commands (human-only).
+
+## Reusing the kit for a third app
+1. Create `apps/<id>/rules/pack.json` (schema: `packages/core/src/model.ts`; each rule version has `appliesFrom`, `knownFrom`, `knownFromBasis`, and citations with a verbatim quote and snapshot SHA-256) and `apps/<id>/sources/<snapshot-id>/` (`original.bin`, `extracted.txt`, `meta.json`) in the original language.
+2. Add `ground-truth/` examples (the developer runs `attest`), `impact-pairs.json`, `outputs.json` (label, unit, scale, period per output) and `trust-anchor.json`.
+3. Copy an existing `apps/<id>/web/` (`index.html`, `vite.config.ts` using `makeConfig`, `package.json`, `src/`, `evidence-text.json`). Keep a `FACT_INPUTS` list equal to the pack's scope facts (RC-6 checks this for the two current apps).
+4. Register the id by hand in `site/build.ts` (`APP_IDS`), `site/src/view.ts` (`APP_TITLES`), `site/src/pairs.ts` and `site/src/copy.ts` (`REFORM_CARDS`, `REPLAY_HOW`). There is no plugin mechanism.
+5. Run `npm test` and `npm run build:dev`; the developer then runs `approve` and `npm run build:release`.
+Logic the pack cannot express goes into `packages/core` only if it is domain-neutral; otherwise record it in `docs/decisions.md`. Not verified: no third app has been built from this guide.
 
 ## Approval trust boundary
 An approval is a valid Ed25519 signature over the canonical digests of the rule pack, the gate report, and the ground-truth lock. Canonical digests ignore formatting-only changes (whitespace, key order, line endings); content changes and unparseable files change the digest or fail. The loader recomputes the digests, then trusts the approver public key only if its key id (SHA-256 of the SPKI DER) matches a trust anchor: `apps/<app>/trust-anchor.json` (outside `approvals/`), an out-of-band key id given by the verifier (`--trust-key-id` or `CHANGELING_TRUSTED_KEY_ID` for `verify`; `CHANGELING_TRUSTED_KEY_ID` for the site build), or both. With no anchor it fails closed.
@@ -54,6 +77,7 @@ Verifying a stored gate report shows it was not altered. It does not show the ga
 **Passphrase.** The protection of `approve` is the key passphrase, not secrecy of the key file. `approve` also accepts the passphrase from `CHANGELING_PASSPHRASE`: never set that variable persistently in your shell or profile, because any process (including an agent) that can read the key file and environment could then sign. Agents must never run `approve`, `attest`, or `keygen`. A guard hook asks before shell commands that mention them; it is a safeguard, not a security boundary. The classifier was tested with sample payloads only, not inside a real Kiro session. An earlier regex version was confirmed in Default mode only.
 
 ## How Kiro was used
+- What worked: specs, steering and a path-guard hook organised the build. Kiro agents wrote most of the code and the 400+ tests, including the build-time approval gate, the evaluator extensions and both apps. A read-only review wave (semantic, red-team, honesty, translation) found a stale-`dist/` release bypass and several overclaims, which were fixed before release (`docs/spikes/checkpoint-2-delivery.md`). The Crew reviewer returned fixed-format advice for the S5 proposal.
 - Spec, steering, hooks, and a specs-driven workflow drove the build; Kiro agents wrote most of the code and tests. The developer approved scope, reviewed, and runs `keygen`, `approve`, `attest`, and deploy.
 - Ground-truth expected values were derived with ChatGPT's help, then attested by the human developer against official sources. The checks were spot checks, not blind. Agent-generated tests are not ground truth.
 - Failed attempts, kept in the record (`docs/spikes/s5.md`): the unedited agent-drafted proposal for the US rule change **failed** the citations gate (4 `QUOTE_NOT_FOUND`, an en dash corrupted to mojibake by a PowerShell read). A later run passes all gates only after a human-directed repair of four quotes; that is not agent self-correction. The agent also inferred a `knownFrom` date (2025-11-03) that comes from no source text. The production US pack keeps the 2025-07-04 enactment date; the S5 proposals are historical experimental evidence.
@@ -95,9 +119,6 @@ Full list with causes and status: `docs/spikes/checkpoint-2-delivery.md` (entry 
 - Evidence views list every citation of a used rule version, and some translation items remain open.
 - Browser-side signature re-verification is deferred.
 - Not tested: Firefox, Safari, a real phone.
-
-## Fallback
-If both apps are not running on approved packs by Dec 3 23:00 JST, this delivery ships build-time verification only plus a generated static impact page, and this README will say so. TODO(Developer): delete this section or state the outcome.
 
 ## Developer steps
 1. Read the official Kiroween 2026 rules and update `docs/submission-checklist.md`.

@@ -28,7 +28,7 @@ Refinements by the Developer (2026-12-03), applied without adding top-level task
 - The impact report uses only before/after pairs whose two results both have a recorded source check, and never combines different outputs or currencies (Requirement 7).
 - The landing page leads with concrete before/after money figures and links to both apps, and shows the existing S5 Crew reviews in the workflow (Requirement 10).
 - Tamper tests follow the canonical JSON digest, and focused release-critical regression tests are required (Requirements 4 and 15).
-- Fallback: if both apps are not running locally on approved packs by Dec 3, 23:00 JST, the project ships build-time verification only and a generated static impact page, keeps the Crew review as recorded output, and states this in the README.
+- Superseded 2026-12-03: the timed fallback was removed (see docs/decisions.md). A release build requires a verified approval for both apps; there is no reduced-scope release.
 - The product steering out-of-scope list still applies: live crawling or monitoring, runtime LLM calls, accounts or databases, real user data, a general rule DSL or authoring UI, auto-merge or auto-deploy, translation pipelines, and full coverage of either domain.
 
 Facts found while reading the records (for the reader of this spec):
@@ -306,7 +306,7 @@ Facts found while reading the records (for the reader of this spec):
 5. WHEN a deferral is made, THE Agent SHALL add a Record that names the deferred item, the reason, the date, and what remains unverified.
 6. THE task list SHALL mark each Developer-only step (approve, attest, keygen, deploy, Rules_Page review, license choice, video recording, confirming that `koheismh/changeling-crew` is public) as a Developer step.
 7. WHEN a task changes a file under `apps/*/rules/`, `packages/core/`, or `.kiro/hooks/`, THE task SHALL include a Record entry with the verification command and its outcome, and the items not verified.
-8. IF both apps are not running locally on approved packs by Dec 3, 23:00 JST, THEN THE project SHALL ship build-time verification only and a generated static impact page, SHALL keep the Crew review as recorded output, and THE README SHALL state this.
+8. Superseded 2026-12-03: the timed fallback was removed (see docs/decisions.md). A release build requires a verified approval for both apps; there is no reduced-scope release.
 9. THE Agent SHALL stage files by name and SHALL NOT commit private keys, passphrases, tokens, or `.env` files.
 10. THE RC_Suite SHALL be required, not optional, and SHALL pass at every integration checkpoint after the checkpoint that introduces each test. Other tests MAY be optional.
 11. WHEN tasks run in parallel, each Agent SHALL edit only the files its lane owns (tasks.md, "Execution plan"). Only the integrator SHALL edit shared files (root package files, `packages/core/src/index.ts`, `.kiro/specs/`, `.kiro/steering/`, `docs/decisions.md`, and the delivery Record). `.kiro/hooks/` belongs to the guard lane. Before each merge, the integrator SHALL check that the lane's diff touches no path under `apps/*/approvals/`, `apps/*/ground-truth/`, `apps/*/sources/`, `apps/*/trust-anchor.json`, the Production_US_Pack, or the S5_Evidence.

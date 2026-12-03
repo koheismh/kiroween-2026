@@ -149,7 +149,8 @@ pre {
 .figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
 .figure .value { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .figure .arrow { color: var(--c-muted); }
-.figure .old { color: var(--c-muted); text-decoration: line-through; }
+.figure .old { color: var(--c-muted); }
+.figure .tag { font-size: 0.8rem; font-weight: 600; color: var(--c-muted); }
 
 /* Buttons */
 .btn {
@@ -189,10 +190,26 @@ legend { font-weight: 700; padding: 0 var(--space-2); }
 
 /* Tables: scroll inside the wrapper, never the page */
 .table-wrap { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
-th, td { text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--c-border); vertical-align: top; }
-th { font-size: 0.85rem; color: var(--c-muted); font-weight: 600; }
-td.num, th.num { text-align: right; }
+table { border-collapse: collapse; width: 100%; min-width: 34rem; font-variant-numeric: tabular-nums; }
+th, td {
+  text-align: left; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--c-border); vertical-align: top;
+  /* The body allows breaking anywhere; table cells must break only between words. */
+  overflow-wrap: normal; word-break: normal;
+}
+th { font-size: 0.85rem; color: var(--c-muted); font-weight: 600; white-space: nowrap; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+td code { white-space: nowrap; }
+
+/* Impact tables: on narrow screens each row becomes a labeled card instead of a squeezed table. */
+@media (max-width: 47.99rem) {
+  table.stacked { min-width: 0; }
+  table.stacked thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table.stacked, table.stacked tbody, table.stacked tr, table.stacked td { display: block; width: 100%; }
+  table.stacked tr { border: 1px solid var(--c-border); border-radius: var(--radius); margin-bottom: var(--space-3); padding: var(--space-2); }
+  table.stacked td { border: 0; padding: var(--space-1) var(--space-2); text-align: left; white-space: normal; }
+  table.stacked td.num { text-align: left; }
+  table.stacked td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; color: var(--c-muted); }
+}
 
 @media (min-width: 48rem) {
   h1 { font-size: 2.25rem; }

@@ -15,7 +15,7 @@ import {
   type WorkedExample,
 } from "./view.ts";
 import { pairTitle } from "./pairs.ts";
-import { APPROVAL_MEANING, GLOSSARY, INTRO_SENTENCE, NOT_APPROVED_NOTE, presetHref, REFORM_CARDS, WHY_LINES } from "./copy.ts";
+import { APPROVAL_MEANING, GLOSSARY, INTRO_SENTENCE, NOT_APPROVED_NOTE, presetHref, REFORM_CARDS, REPLAY_HOW, S5_STORY, WHY_LINES } from "./copy.ts";
 
 const apps = siteIndex.apps;
 const figures = leadFigures(apps);
@@ -36,6 +36,26 @@ function FigureCard({ appId }: { appId: string }) {
   return (
     <div class="card figure-card">
       <div class="app-name">{t.name}</div>
+      <p class="household">Household: {pairTitle(fig.row.pairId)}</p>
+      <div class="figure" aria-label={`${fig.meta.label} before and after`}>
+        <span class="tag">Old rules</span>
+        <span class="value old">{fig.before}</span>
+        <span class="arrow" aria-hidden="true">→</span>
+        <span class="tag">New rules</span>
+        <span class="value">{fig.after}</span>
+      </div>
+      <div class="unit">
+        {fig.meta.label}, {fig.meta.per}. <span class="delta">{fig.delta}</span>
+      </div>
+      <div class="row">
+        <a class="btn" href={presetHref(appId, "before")}>
+          Open with the old rules
+        </a>
+        <a class="btn secondary-on-card" href={presetHref(appId, "after")}>
+          Open with the new rules
+        </a>
+      </div>
+      <p class="reform-note">{reform ? reform.note : "Synthetic case, historical replay."}</p>
       {reform && (
         <div class="reform">
           <h2 class="reform-h">{reform.heading}</h2>
@@ -47,24 +67,7 @@ function FigureCard({ appId }: { appId: string }) {
           <p class="reform-when">{reform.when}</p>
         </div>
       )}
-      <p class="household">Household: {pairTitle(fig.row.pairId)}</p>
-      <div class="figure" aria-label={`${fig.meta.label} before and after`}>
-        <span class="value old">{fig.before}</span>
-        <span class="arrow" aria-hidden="true">→</span>
-        <span class="value">{fig.after}</span>
-      </div>
-      <div class="unit">
-        {fig.meta.label}, {fig.meta.per}. <span class="delta">{fig.delta}</span>
-      </div>
-      <p class="reform-note">{reform ? reform.note : "Synthetic case, historical replay."}</p>
-      <div class="row">
-        <a class="btn" href={presetHref(appId, "before")}>
-          Open with the old rules
-        </a>
-        <a class="btn secondary-on-card" href={presetHref(appId, "after")}>
-          Open with the new rules
-        </a>
-      </div>
+
     </div>
   );
 }
@@ -95,7 +98,36 @@ function Hero() {
           <a class="btn secondary" href="./impact.html">Impact report</a>
           <a class="btn secondary" href={REPO_URL}>Repository</a>
         </div>
-        <p class="try-hint">Try it: in either app, change the "as known on" date and watch the answer switch between the old and the new rules.</p>
+        <p class="try-hint">Try it. {REPLAY_HOW["jp-child-allowance"]} {REPLAY_HOW["us-tax-estimator"]}</p>
+      </div>
+    </section>
+  );
+}
+
+function Experiment() {
+  return (
+    <section class="stack s5">
+      <h2>{S5_STORY.heading}</h2>
+      <div class="notice warn">
+        <ol class="steps-plain">
+          {S5_STORY.steps.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ol>
+        <p class="small">{S5_STORY.note}</p>
+      </div>
+      <div class="stack small">
+        {CREW_REVIEWS.map((r) => (
+          <div class="card" key={r.run}>
+            <div>
+              <strong>Reviewer run {r.run} (advice, not approval):</strong> <code>{r.recommendation}</code>
+            </div>
+            <div class="muted">{r.summary}</div>
+            <div class="muted">
+              {r.provenance} <a href={r.url}>review.md at commit f52cf21</a>
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );
@@ -111,13 +143,13 @@ function Workflow() {
         result: partial).
       </p>
       <details class="fold">
-      <summary>Show the seven steps and the Crew reviews</summary>
+      <summary>Show the seven steps</summary>
       <ol class="steps">
         <li>
           <strong>Source snapshot.</strong> The official document is saved in its original language with a fingerprint (SHA-256 hash).
         </li>
         <li>
-          <strong>Diff.</strong> A new snapshot is compared with the old one to find what changed.
+          <strong>Diff.</strong> A new snapshot is compared with the old one. In this project this step is a throwaway script from the experiment (not part of the kit), checked on two US bulletins only.
         </li>
         <li>
           <strong>Agent-drafted proposal.</strong> An agent proposes a rule-pack change with quotes from the source.
@@ -128,20 +160,7 @@ function Workflow() {
         </li>
         <li class="advice">
           <strong>Crew review (advice, not approval).</strong> Kiro Crew, an AI review assistant in a separate repository, reads the
-          proposal and the gate report. It cannot authenticate gate reports. This step is a <em>historical experiment, not production</em>.
-          <div class="stack small" style="margin-top: 0.5rem">
-            {CREW_REVIEWS.map((r) => (
-              <div class="card" key={r.run}>
-                <div>
-                  <strong>Run {r.run}:</strong> <code>{r.recommendation}</code>
-                </div>
-                <div class="muted">{r.summary}</div>
-                <div class="muted">
-                  {r.provenance} <a href={r.url}>review.md at commit f52cf21</a>
-                </div>
-              </div>
-            ))}
-          </div>
+          proposal and the gate report. It cannot authenticate gate reports. Only one reviewer run went through the installed Crew app (see above). This step is a <em>historical experiment, not production</em>.
         </li>
         <li class="human">
           <strong>Human approval.</strong> {APPROVAL_MEANING} Release builds refuse packs without a valid signature.
@@ -319,6 +338,7 @@ function App() {
         <Approval />
         <Reuse />
         <Worked />
+        <Experiment />
         <Workflow />
         <Glossary />
         <Honesty />

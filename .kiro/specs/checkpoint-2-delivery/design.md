@@ -163,7 +163,7 @@ The script classifies each call (implemented in 71a9cfc, same rules as Requireme
 
 ### Documents
 
-README rewrite (purpose; first, the same before/after figures and links as the landing page; quick start for `npm run dev` and `npm run build:release`; trust boundary with canonical digests and the passphrase wording; honest Kiro usage including the S5 and Crew failures; disclaimers; prior art; fallback statement; not-verified list; Developer steps). Snapshot attribution and a license note covering `apps/*/sources/**`. `docs/submission-checklist.md` tracks the Developer's rule review with `unverified` status.
+README rewrite (purpose; first, the same before/after figures and links as the landing page; quick start for `npm run dev` and `npm run build:release`; trust boundary with canonical digests and the passphrase wording; honest Kiro usage including the S5 and Crew failures; disclaimers; prior art; not-verified list; Developer steps). Snapshot attribution and a license note covering `apps/*/sources/**`. `docs/submission-checklist.md` tracks the Developer's rule review with `unverified` status.
 
 ## Correctness Properties
 
@@ -246,4 +246,4 @@ Lanes also write unit tests for their own modules. `fast-check` may be used for 
 - UI smoke at checkpoints CP2 and CP3: headless Edge or Chrome (as in `spikes/s3/browser-verify.mjs`) loads each built page at width 360 with `--dump-dom`; the check looks for the key labels and an error marker the pages set on `window.onerror`. A static scan of built assets finds no request URL to a third-party host (links are allowed).
 - Not tested: Autopilot mode and sub-agent sessions for the hook, Firefox and Safari, deployment, browser-side verification (deferred). The Records say so.
 - The Agent does not run `approve`, `attest`, or `keygen`. Tests sign temp copies with temporary keys through library functions.
-- Fallback: if both apps are not running on approved packs by Dec 3, 23:00 JST, ship the release build with build-time verification and a generated static impact page, and the README says so.
+- No timed fallback. Superseded 2026-12-03: the timed fallback was removed (see docs/decisions.md). A release build requires a verified approval for both apps; there is no reduced-scope release.

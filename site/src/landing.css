@@ -68,3 +68,6 @@ td .small { display: block; }
 .glossary dt { font-weight: 700; }
 .glossary dd { margin: 0; }
 td details > summary { cursor: pointer; font-size: 0.85rem; }
+
+.steps-plain { margin: 0 0 var(--space-3); padding-left: 1.2rem; }
+.steps-plain li + li { margin-top: var(--space-2); }

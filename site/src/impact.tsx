@@ -36,7 +36,7 @@ function AppImpact({ app }: { app: AppSiteData }) {
               </p>
             )}
             <div class="table-wrap">
-              <table>
+              <table class="stacked">
                 <thead>
                   <tr>
                     <th>Household</th>
@@ -50,19 +50,19 @@ function AppImpact({ app }: { app: AppSiteData }) {
                 <tbody>
                   {g.rows.map((r) => (
                     <tr key={`${r.pairId}-${r.output}`}>
-                      <td>
+                      <td data-label="Household">
                         {pairTitle(r.pairId)}
                         <span class="small muted">{r.pairId}</span>
                       </td>
-                      <td class="num">{meta ? formatValue(r.before, meta) : r.before}</td>
-                      <td class="num">{meta ? formatValue(r.after, meta) : r.after}</td>
-                      <td class={`num ${r.delta > 0 ? "pos" : r.delta < 0 ? "neg" : ""}`}>
+                      <td class="num" data-label="Before">{meta ? formatValue(r.before, meta) : r.before}</td>
+                      <td class="num" data-label="After">{meta ? formatValue(r.after, meta) : r.after}</td>
+                      <td data-label="Difference" class={`num ${r.delta > 0 ? "pos" : r.delta < 0 ? "neg" : ""}`}>
                         {meta ? formatDelta(r.delta, meta) : r.delta}
                       </td>
-                      <td>
+                      <td data-label="Comparison">
                         <span class="badge info">{KIND_LABEL[r.kind]}</span>
                       </td>
-                      <td class="small">
+                      <td class="small" data-label="Sources">
                         <details>
                           <summary>Sources</summary>
                           <span>

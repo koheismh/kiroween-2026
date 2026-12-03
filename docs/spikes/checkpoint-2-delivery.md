@@ -126,3 +126,24 @@ ot-approved (no-record). This is the expected state before the developer runs p
 - Not verified: Firefox, Safari, a real phone, keyboard and screen-reader use.
 ### Status
 - CP3: waiting for the developer's `approve` of both apps. Then run `npm run build:release`. Task 7.6 is not marked complete.
+
+## 2026-12-03 Task 7.6 part 3: final review fixes (no new functionality)
+### Findings and dispositions
+| Finding | Cause | Disposition | Status |
+|---|---|---|---|
+| JP replay instructions said to move "as known on" to switch rules | JP rules are selected by payment month; the knowledge date only gates whether a saved page counts as known | JP app, landing and presets now say: change payment month 2024-09 vs 2024-10; "as known on" before 2024-07-31 with month 2024-10 gives no number. US copy says the tax year stays 2025 and only "as known on" switches. Buttons renamed (JP by payment month, US by knowledge date) | fixed; verified in browser (35,000 then 50,000 yen; `UNVERIFIED_CASE` at 2024-07-30) |
+| JP income labels unclear | Field is the "income" column of the limit table (pack values 6,220,000 etc.), not gross salary, and applies only before October 2024 | Labels and hints now say so; "no longer applies from October 2024" is marked inferred | fixed (label text only; pack untouched) |
+| Tables unreadable ("Versio n") | Body `overflow-wrap:anywhere` broke words inside narrow cells | Table cells break only between words, tables have a minimum width and scroll inside their wrapper; impact tables render as labeled cards below 48rem | fixed; headless Edge at 1280 and 360 px: no page overflow, no tall header cells |
+| Landing order | Reform details sat above figures | In each card: figures, app links, then reform details | fixed |
+| S5 failure and repair not prominent | Only in a fold and a footer bullet | New always-visible section "The one full run, including the failure": agent proposal failed citations gate, human-directed repair of four quotes (script restored them), corrected candidate passed, reviewer advice; says it was not agent self-correction | fixed |
+| Diff claim | Landing and README implied a kit diff step | Diff is a throwaway spike script checked on two IRS bulletins; README and landing say so, and that the production packs and the JP pack did not go through the workflow | fixed |
+| Crew claim | Runs 1 and 2 were labeled as Crew | Cards now say runs 1 and 2 used kiro-cli with a copied agent, not the installed Crew app; only run 3 did (as reported by the developer) | fixed |
+| Strikethrough on "before" figure | `.figure .old` line-through suggested an error | Removed; "Old rules" and "New rules" tags added | fixed |
+| README | Thin on usage and CLI | Quick start lists every script (checked against `package.json`), developer CLI command block (checked against `cli.ts` and the `bin` field), third-app guide, "what worked" bullet | fixed; CLI commands not executed (human-only); third-app guide not followed for a real app |
+| Timed fallback (Dec 3 23:00) stale | Superseded by the release gate | Removed from `product.md`, spec requirements, design, tasks and README | fixed. Older entries in `docs/decisions.md` (2026-12-02) remain as history; see the superseding entry there |
+### Checks
+- `npm run typecheck` exit 0. `npm test`: 46 files, 400 passed. `npm run test:rc`: 11 files, 115 passed. `npm run build:dev` exit 0 (both `not-approved`). `npm run build:release` exit 1, refused (`no-record` for both), no `dist/`. Release build with real approvals NOT verified: needs the Developer's `approve`.
+- Browser (headless Edge via playwright-core in `%TEMP%\pwrev`, `dist-dev`): landing, impact, JP (`?preset=after`) and US (`?preset=before`) at 1280 and 360 px: no page errors, no third-party requests, no horizontal overflow, no line-through text. Screenshots viewed for the landing page (1280) and impact page (360).
+- NOT verified: Firefox, Safari, a real phone, keyboard and screen reader; the release-state strings; legal accuracy of the new JP income-label wording (it follows the pack and `evidence-text.json`).
+### Status
+Fixes done. Task 7.6 stays open: CP3 needs the Developer's `approve` on both apps, then `npm run build:release`. Developer-only items (approve, attest, keygen, deploy, video, Devpost rules check, licence choice) are not done.

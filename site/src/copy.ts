@@ -67,6 +67,26 @@ export const GLOSSARY: readonly Gloss[] = [
   { term: "Synthetic household", meaning: "An invented household used for examples. No real person's data is used." },
 ];
 
+/** How to replay in each app. The two apps change for different reasons, so the instructions differ. */
+export const REPLAY_HOW = {
+  "jp-child-allowance":
+    "Japan: the payment month decides which rules apply. Change the payment month between 2024-09 (old rules) and 2024-10 (new rules). The \"as known on\" date only decides whether the saved official page was already available: with payment month 2024-10, a date before 2024-07-31 shows no number.",
+  "us-tax-estimator":
+    "United States: the tax year stays 2025. Change the \"as known on\" date between 2025-03-01 (before the July 4, 2025 law, $15,000 deduction) and 2025-12-31 (after, $15,750).",
+} as const;
+
+/** Honest account of the one full workflow run (S5). Shown on the landing page outside any fold. */
+export const S5_STORY = {
+  heading: "The one full run, including the failure",
+  steps: [
+    "An AI agent drafted a rule change for the 2025 US standard deduction from a text diff of two IRS bulletins. The unedited proposal failed the citations gate: four quotes were damaged by a text-encoding error, so they were not found in the saved source.",
+    "A human directed the repair of those four quotes. A script restored them from the baseline pack. The agent did not fix itself.",
+    "The corrected candidate then passed all three automatic checks.",
+    "A reviewer agent gave advice on each stage (below). Advice is not approval, and the reviewer cannot authenticate gate reports.",
+  ],
+  note: "This was a historical experiment, not production. The production US pack was written earlier and keeps the July 4, 2025 date. The diff step exists only as a throwaway script (spikes/s5/diff.ts), checked on those two bulletins; it is not part of the reusable kit. The Japan pack never went through this workflow.",
+} as const;
+
 /** Landing link to an app with a replay preset selected. Only the two known names are produced. */
 export function presetHref(appId: string, preset: "before" | "after"): string {
   return `./${appId}/?preset=${preset}`;

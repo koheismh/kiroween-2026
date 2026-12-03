@@ -129,3 +129,8 @@ Open items:
 - Assumption: allowlisted test and build commands use temp fixtures and temporary keys by convention.
 - Unchanged: the approval signature and the load-time digest check. Integrity does not depend on the hook.
 - Not verified: behaviour inside a real Kiro session. Requirement 8 criteria 2 and 4 are now narrower for shell commands that are plain read-only or test commands; the requirement text is not yet updated.
+
+## 2026-12-03: Timed fallback removed
+- Decision: the Dec 3 23:00 JST fallback (ship build-time verification only plus a static impact page) from the Checkpoint 2 entry is withdrawn. The release build already refuses unless both apps are `verified`, and there is no reduced-scope release. Until the Developer runs `approve`, the repository is described as not yet approved.
+- Changed: `.kiro/steering/product.md`, spec `requirements.md`, `design.md`, `tasks.md`, `README.md`. The 2026-12-02 entries above are kept as history.
+- Verification: text search for "fallback" and "23:00" in those files. Status: done. Review findings and dispositions: `docs/spikes/checkpoint-2-delivery.md`, "Task 7.6 part 3".

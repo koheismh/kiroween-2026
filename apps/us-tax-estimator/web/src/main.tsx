@@ -265,11 +265,11 @@ function App() {
             household.
           </p>
           <div class="row">
-            <button type="button" class="btn" onClick={() => applyPreset("before")}>Before the change is known</button>
-            <button type="button" class="btn" onClick={() => applyPreset("after")}>After the change is known</button>
+            <button type="button" class="btn" onClick={() => applyPreset("before")}>Old rules: known on 2025-06-30</button>
+            <button type="button" class="btn" onClick={() => applyPreset("after")}>New rules: known on 2025-12-31</button>
           </div>
           <p class="hint">
-            Each button fills in the same household from the project's attested example pair, at a date before or after the law. Then move the "As known on" date and watch
+            Each button fills in the same household from the project's attested example pair, at a date before or after the law. The tax year stays 2025; only the "As known on" date changes which rules are used. Move it to watch
             the answer switch between the old and the new rules.
           </p>
           <p class="small muted" title={APPROVAL_MEANING}>

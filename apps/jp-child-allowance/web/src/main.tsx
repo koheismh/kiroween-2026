@@ -149,15 +149,14 @@ function App() {
           </p>
           <div class="row">
             <button type="button" class="btn" onClick={() => applyPreset("before")}>
-              Before the change is known
+              Old rules: September 2024 payment
             </button>
             <button type="button" class="btn" onClick={() => applyPreset("after")}>
-              After the change is known
+              New rules: October 2024 payment
             </button>
           </div>
           <p class="hint">
-            Each button fills in the same household from the project's attested example pair, at a date before or after the reform. Then move the "As known on" date and
-            watch the answer switch between the old and the new rules.
+            Each button fills in the same household from the project's attested example pair. To switch between the old and the new rules, change the payment month between 2024-09 and 2024-10. The "As known on" date does not switch the rules; it only decides whether the saved official page was already available (payment month 2024-10 with a date before 2024-07-31 gives no number).
           </p>
         </section>
 
@@ -178,7 +177,7 @@ function App() {
                   onInput={(e) => set({ periodMonth: e.currentTarget.value })}
                 />
                 <div class="hint" id="hint-period">
-                  Supported: {monthOf(period?.min)} to {monthOf(period?.max)}. Age is measured on the 1st of this month.
+                  Supported: {monthOf(period?.min)} to {monthOf(period?.max)}. Age is measured on the 1st of this month. This month decides which rules apply: 2024-09 and earlier use the old rules, 2024-10 and later the new rules.
                 </div>
                 <FieldErrors view={view} path={FIELD_PATH.period} />
               </div>
@@ -202,7 +201,7 @@ function App() {
             <fieldset>
               <legend>Household</legend>
               <div class="field">
-                <label for="income">Recipient income (yen per year)</label>
+                <label for="income">Recipient income, after deductions (yen per year)</label>
                 <input
                   id="income"
                   type="text"
@@ -213,11 +212,11 @@ function App() {
                   aria-invalid={reasonsAt(view, FIELD_PATH.income).length > 0}
                   onInput={(e) => set({ recipientIncomeYen: e.currentTarget.value })}
                 />
-                <div class="hint" id="hint-income">The income figure used in the official limit table. Whole yen.</div>
+                <div class="hint" id="hint-income">The "income" column of the official limit table (not gross salary, which the table lists separately). Used only for payment months before October 2024; from October 2024 the income limit no longer applies (inferred from the official page). Whole yen.</div>
                 <FieldErrors view={view} path={FIELD_PATH.income} />
               </div>
               <div class="field">
-                <label for="deps">Dependents for the income limit</label>
+                <label for="deps">Dependents for the income limit (before October 2024)</label>
                 <select
                   id="deps"
                   value={form.dependents}
@@ -230,7 +229,7 @@ function App() {
                     </option>
                   ))}
                 </select>
-                <div class="hint" id="hint-deps">Spouse and dependents counted in the official table, 0 to {DEP.max}.</div>
+                <div class="hint" id="hint-deps">Spouse and dependents counted in the official table, 0 to {DEP.max}. Not used from October 2024.</div>
                 <FieldErrors view={view} path={FIELD_PATH.dependents} />
               </div>
             </fieldset>

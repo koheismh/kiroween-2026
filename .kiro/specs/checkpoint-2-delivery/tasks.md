@@ -89,7 +89,7 @@ Finalized 2026-12-03 with the Developer's refinements (requirements.md, Introduc
 
 - [x] 6. Landing page, impact page, README, and attribution (lane E)
   - [x] 6.1 README, attribution, and page structure (wave 2)
-    - Rewrite `README.md`: same before/after figures and app links first (placeholders until CP1 data exists), quick start, trust boundary with canonical digests and the passphrase wording, honest Kiro usage including the S5 and Crew failures, disclaimers, prior art, not-verified list, fallback statement, Developer steps, deploy steps naming `dist/`; remove the false "planned, task 7.5" statement
+    - Rewrite `README.md`: same before/after figures and app links first (placeholders until CP1 data exists), quick start, trust boundary with canonical digests and the passphrase wording, honest Kiro usage including the S5 and Crew failures, disclaimers, prior art, not-verified list, Developer steps, deploy steps naming `dist/`; remove the false "planned, task 7.5" statement
     - Snapshot table and attribution; license note for `apps/*/sources/**`
     - Landing and impact page structure in `site/` against the site data contract
     - _Requirements: 4.10, 4.11, 4.12, 5.3, 8.6, 9.1, 9.2, 9.3, 9.4, 9.5, 9.8, 11.6, 11.8, 14.7, 14.8, 15.6_
@@ -118,7 +118,7 @@ Finalized 2026-12-03 with the Developer's refinements (requirements.md, Introduc
     - _Requirements: 13.4, 14.7_
   - [-] 7.6 Fix pass and CP3 local completion (Dec 3, 23:00 JST)
     - Fixes by file owner in parallel; RC_Suite and full tests green; `build:release` green with both apps `verified`; if a pack changed, the Developer re-approves first
-    - If both apps are not running locally on approved packs, apply the fallback and state it in the README
+    - No timed fallback (removed 2026-12-03): the release build requires both apps `verified`; until the Developer approves, say in the README that it is not yet approved
     - Record with commands, outcomes, deferrals, and what was not verified; commit and push by file name
     - _Requirements: 11.8, 14.1, 15.2, 15.3, 15.4, 15.5, 15.7, 15.8, 15.10_
 

@@ -147,14 +147,14 @@ export const CREW_REVIEWS: CrewReview[] = [
     run: 1,
     recommendation: "DO NOT APPROVE",
     summary: "The citations gate failed on the unedited proposal.",
-    provenance: "Ran through kiro-cli with a copied agent.",
+    provenance: "Ran through kiro-cli with a copied agent, not through the installed Crew app.",
     url: `${CREW_BASE}/run-1/review.md`,
   },
   {
     run: 2,
     recommendation: "DO NOT APPROVE",
     summary: "The ground-truth gate failed on the baseline. This was a deliberate negative control.",
-    provenance: "Ran through kiro-cli with a copied agent.",
+    provenance: "Ran through kiro-cli with a copied agent, not through the installed Crew app.",
     url: `${CREW_BASE}/run-2/review.md`,
   },
   {
