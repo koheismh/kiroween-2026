@@ -255,9 +255,9 @@ function App() {
                   <div class="field check">
                     <label for={`sup-${i}`}>
                       <input id={`sup-${i}`} type="checkbox" checked={c.supported} onChange={(e) => setChild(i, { supported: e.currentTarget.checked })} />
-                      Aged 18 to 22 and financially supported
+                      Financially supported by the recipient
                     </label>
-                    <div class="hint">Counts this child toward the "third child or later" step from October 2024.</div>
+                    <div class="hint">Age is calculated from the birth date above, not entered separately. This box only matters for a child aged 18 to 22 (after the high school age window). If checked, that child counts toward the "third child or later" step from October 2024.</div>
                   </div>
                   <button type="button" class="btn secondary" onClick={() => setForm((f) => ({ ...f, children: f.children.filter((_, j) => j !== i) }))}>
                     Remove child {i + 1}

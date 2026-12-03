@@ -39,10 +39,15 @@ h1, h2, h3 { font-family: var(--font-serif); letter-spacing: -0.01em; }
 .replay { border: 1px dashed var(--c-primary); border-radius: var(--radius); padding: var(--space-3); background: var(--c-primary-soft); }
 .replay legend { color: var(--c-primary-dark); }
 
-.ledger { width: 100%; }
+/* The shared table min-width (34rem) forced the amount column out of view; the ledger has only two columns. */
+.ledger { width: 100%; min-width: 0; }
 .ledger th { text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.75rem; }
 .ledger .amount { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; white-space: nowrap; }
 .ledger tr.total td { border-top: 2px solid var(--c-text); }
+@media (max-width: 40rem) {
+  .ledger th, .ledger td { padding-left: var(--space-1); padding-right: var(--space-1); }
+  .ledger .amount { font-size: 1.05rem; white-space: normal; }
+}
 
 .unsupported-list { margin: 0; padding-left: 1.2rem; }
 .unsupported-list li + li { margin-top: var(--space-2); }

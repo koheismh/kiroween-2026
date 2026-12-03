@@ -147,3 +147,17 @@ ot-approved (no-record). This is the expected state before the developer runs p
 - NOT verified: Firefox, Safari, a real phone, keyboard and screen reader; the release-state strings; legal accuracy of the new JP income-label wording (it follows the pack and `evidence-text.json`).
 ### Status
 Fixes done. Task 7.6 stays open: CP3 needs the Developer's `approve` on both apps, then `npm run build:release`. Developer-only items (approve, attest, keygen, deploy, video, Devpost rules check, licence choice) are not done.
+## 2026-12-04 Task 7.6 part 4: last human visual-review fixes (no new functionality)
+### Findings and dispositions
+| Finding | Cause | Disposition | Status |
+|---|---|---|---|
+| US estimate amounts (cents) cut off, needed horizontal scroll | Shared `table { min-width: 34rem }` (544 px) applied to the two-column ledger inside `.table-wrap { overflow-x: auto }`; at 1280 the card is 490 px wide, at 360 it is 294 px | `.ledger { min-width: 0 }`; at max 40rem narrower cell padding, amount font 1.05rem and `white-space: normal` so only the "USD" prefix can wrap, never the number (`apps/us-tax-estimator/web/src/styles.css`). The trace table keeps its scroll wrapper by design | fixed |
+| JP checkbox "Aged 18 to 22 and financially supported" suggested age is entered | The pack counts an older sibling if still within the age-18 window, or within the age-22 window and `supported`; both ages come from `birthDate`. `supported` is the only separate input | Label is now "Financially supported by the recipient"; hint says age is calculated from the birth date, not entered separately, and the box matters only for ages 18 to 22. `evidence-text.json` interpretation updated to match | fixed |
+| Diff overclaim | README opening and landing lead still read as if snapshot comparison were part of the kit | README and landing now say the reusable parts are gates, approval and report formats; the diff is a throwaway spike script (`spikes/s5/diff.ts`) checked on two IRS bulletins, not reusable automation. Earlier spec and spike records left as history | fixed |
+| Impact page did not mark the inferred JP income-cap removal | Pair title for JP-03-04 said "income cap removed" without the marking used in the JP app and landing | Title in `apps/jp-child-allowance/impact-pairs.json` now ends "(inferred from the official page, not stated in those words)". No numbers changed | fixed |
+### Checks
+- `npm run typecheck` exit 0. `npm test`: 46 files, 400 passed. `npm run test:rc`: 11 files, 115 passed. `npm run build:dev` exit 0 (both `not-approved`).
+- Headless Edge on `dist-dev` (`.scratch/final-fix.cjs`): US ledger `scrollWidth == clientWidth` at 1280 (490) and 360 (294) for wages 50,000 (`USD 3,871.50`) and 1,234,567 (`USD 407,982.54`); no amount clipped. Before the fix the ledger was 544 wide and clipped at 360. JP default `¥20,000 per month` and impact rows 35,000 to 50,000 yen and 25,000 to 50,000 yen unchanged; impact JP-03-04 title shows the inferred marking.
+- NOT verified: Firefox, Safari, a real phone; JP wording against the legal text (it follows the pack logic only); release build (still waits for the developer's `approve`).
+### Status
+Fixes done. Task 7.6 stays open.

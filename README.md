@@ -3,11 +3,11 @@
 Kiroween 2026, Skeleton Crew category. Outputs are demonstration estimates, not legal or tax advice.
 
 ## Purpose
-A small TypeScript skeleton that keeps rule-based applications accurate when official rules change. Its core is a reviewable change workflow:
+A small TypeScript skeleton that keeps rule-based applications accurate when official rules change. Its reusable parts are the gates, build-time approval and the impact report formats, which sit in a reviewable change workflow:
 
 source snapshot -> diff -> agent-drafted proposal -> deterministic gates -> human approval -> impact report
 
-Status of each step: snapshots, gates, approval and the impact report are implemented in `packages/core` and `site/`. The diff and the agent-drafted proposal exist only as a one-time experiment (S5, US 2025 standard deduction): the diff is a throwaway script (`spikes/s5/diff.ts`, checked on two IRS bulletins), and the production packs were not produced by this path. Reviews by the Kiro Crew reviewer are advice; only one of three reviewer runs went through the installed Crew app.
+Status of each step: snapshot storage with hashes, gates, approval and the impact report are implemented in `packages/core` and `site/`. The diff and the agent-drafted proposal exist only as a one-time experiment (S5, US 2025 standard deduction): the diff is a throwaway spike script (`spikes/s5/diff.ts`, checked on two IRS bulletins), not reusable automation, and the production packs were not produced by this path. Reviews by the Kiro Crew reviewer are advice; only one of three reviewer runs went through the installed Crew app.
 
 - `packages/core`: domain-neutral model, evaluator, temporal rules, sources, gates, cases, approval.
 - `apps/jp-child-allowance`: Japan's October 2024 child allowance reform (eligibility, amounts, schedule changed).

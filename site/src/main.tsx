@@ -138,7 +138,7 @@ function Workflow() {
     <section class="stack">
       <h2>The change workflow</h2>
       <p class="section-lead">
-        The kit defines this reviewable path: agents draft, fixed code checks, a human decides. The production packs were
+        This is the reviewable path the kit is built around: agents draft, fixed code checks, a human decides. The reusable parts are the gates, the approval check and the impact report formats. Snapshot comparison and drafting were not built as reusable tools. The production packs were
         built in spike S1. Only the US 2025 standard deduction change ran through the full workflow, as a historical experiment (S5,
         result: partial).
       </p>
@@ -149,7 +149,7 @@ function Workflow() {
           <strong>Source snapshot.</strong> The official document is saved in its original language with a fingerprint (SHA-256 hash).
         </li>
         <li>
-          <strong>Diff.</strong> A new snapshot is compared with the old one. In this project this step is a throwaway script from the experiment (not part of the kit), checked on two US bulletins only.
+          <strong>Diff.</strong> A new snapshot is compared with the old one. Here this was a throwaway spike script (not part of the kit and not reusable automation), checked on two IRS bulletins only.
         </li>
         <li>
           <strong>Agent-drafted proposal.</strong> An agent proposes a rule-pack change with quotes from the source.

@@ -1,6 +1,6 @@
 [
   { "id": "JP-01-02", "title": "Three children (aged 11, 8, 5): monthly allowance before and after the October 2024 reform", "before": "JP-01", "after": "JP-02" },
-  { "id": "JP-03-04", "title": "One child (aged 7), recipient income 10,000,000 yen: income cap removed", "before": "JP-03", "after": "JP-04" },
+  { "id": "JP-03-04", "title": "One child (aged 7), recipient income 10,000,000 yen: income cap removed (inferred from the official page, not stated in those words)", "before": "JP-03", "after": "JP-04" },
   { "id": "JP-05-06", "title": "One child aged 17 (born 2007): eligibility extended to age 18", "before": "JP-05", "after": "JP-06" },
   { "id": "JP-07-08", "title": "Three children including a 20-year-old (born 2004): older siblings counted", "before": "JP-07", "after": "JP-08" },
   { "id": "JP-09-10", "title": "Three children including a 17-year-old (born 2007): third-child amount raised", "before": "JP-09", "after": "JP-10" }
