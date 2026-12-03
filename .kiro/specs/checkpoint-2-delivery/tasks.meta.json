@@ -67,6 +67,16 @@
         "executionId": "efd934b8-345f-4093-989c-8828c3ed43a9",
         "chatSessionId": "sess_80a12b97-3b9e-424d-ac6c-f835c4f717e8",
         "timestamp": 1796241061654
+      },
+      {
+        "executionId": "86c20de6-c4e5-4099-a058-511e838c961a",
+        "chatSessionId": "sess_80a12b97-3b9e-424d-ac6c-f835c4f717e8",
+        "timestamp": 1796259521521
+      },
+      {
+        "executionId": "86c20de6-c4e5-4099-a058-511e838c961a",
+        "chatSessionId": "sess_80a12b97-3b9e-424d-ac6c-f835c4f717e8",
+        "timestamp": 1796259839708
       }
     ],
     "2.1 `UNVERIFIED_CASE` (lane A1)": [
@@ -305,6 +315,36 @@
         "executionId": "efd934b8-345f-4093-989c-8828c3ed43a9",
         "chatSessionId": "sess_80a12b97-3b9e-424d-ac6c-f835c4f717e8",
         "timestamp": 1796240218418
+      },
+      {
+        "executionId": "e98bf61f-0692-4c02-b278-4a73ee3dabf5",
+        "chatSessionId": "sess_80a12b97-3b9e-424d-ac6c-f835c4f717e8",
+        "timestamp": 1796252378948
+      },
+      {
+        "executionId": "e98bf61f-0692-4c02-b278-4a73ee3dabf5",
+        "chatSessionId": "sess_80a12b97-3b9e-424d-ac6c-f835c4f717e8",
+        "timestamp": 1796252717500
+      },
+      {
+        "executionId": "e98bf61f-0692-4c02-b278-4a73ee3dabf5",
+        "chatSessionId": "sess_80a12b97-3b9e-424d-ac6c-f835c4f717e8",
+        "timestamp": 1796252724784
+      },
+      {
+        "executionId": "e98bf61f-0692-4c02-b278-4a73ee3dabf5",
+        "chatSessionId": "sess_80a12b97-3b9e-424d-ac6c-f835c4f717e8",
+        "timestamp": 1796258120754
+      },
+      {
+        "executionId": "e98bf61f-0692-4c02-b278-4a73ee3dabf5",
+        "chatSessionId": "sess_80a12b97-3b9e-424d-ac6c-f835c4f717e8",
+        "timestamp": 1796258124612
+      },
+      {
+        "executionId": "e98bf61f-0692-4c02-b278-4a73ee3dabf5",
+        "chatSessionId": "sess_80a12b97-3b9e-424d-ac6c-f835c4f717e8",
+        "timestamp": 1796259385142
       }
     ],
     "7.2 CP1a: merge wave 1 (integrator)": [
@@ -312,6 +352,16 @@
         "executionId": "efd934b8-345f-4093-989c-8828c3ed43a9",
         "chatSessionId": "sess_80a12b97-3b9e-424d-ac6c-f835c4f717e8",
         "timestamp": 1796240218540
+      },
+      {
+        "executionId": "e98bf61f-0692-4c02-b278-4a73ee3dabf5",
+        "chatSessionId": "sess_80a12b97-3b9e-424d-ac6c-f835c4f717e8",
+        "timestamp": 1796259386500
+      },
+      {
+        "executionId": "86c20de6-c4e5-4099-a058-511e838c961a",
+        "chatSessionId": "sess_80a12b97-3b9e-424d-ac6c-f835c4f717e8",
+        "timestamp": 1796259840857
       }
     ],
     "7.3 CP1: merge wave 2 (integrator)": [
