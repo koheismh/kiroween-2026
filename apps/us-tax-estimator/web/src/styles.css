@@ -19,7 +19,7 @@ h1, h2, h3 { font-family: var(--font-serif); letter-spacing: -0.01em; }
 .us-hero p { margin: 0; max-width: 40rem; opacity: 0.92; }
 .us-hero .badge { background: rgb(255 255 255 / 16%); color: #fff; border-color: rgb(255 255 255 / 35%); }
 
-.us-layout { display: grid; gap: var(--space-4); align-items: start; }
+.us-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
 @media (min-width: 56rem) {
   .us-layout { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
   .us-result { position: sticky; top: var(--space-4); }
