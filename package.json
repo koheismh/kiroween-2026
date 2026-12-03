@@ -13,7 +13,7 @@
     "dev:jp": "tsc -b packages/core && node site/build.ts --mode development --data-only && vite --config apps/jp-child-allowance/web/vite.config.ts",
     "dev:us": "tsc -b packages/core && node site/build.ts --mode development --data-only && vite --config apps/us-tax-estimator/web/vite.config.ts",
     "build:dev": "tsc -b packages/core && node site/build.ts --mode development",
-    "build:release": "tsc -b packages/core && node site/build.ts --mode release",
+    "build:release": "node site/clean-release.ts && tsc -b packages/core && node site/build.ts --mode release",
     "test": "vitest run",
     "test:rc": "vitest run tests/rc"
   },
