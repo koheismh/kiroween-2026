@@ -63,4 +63,34 @@ describe("workedExample", () => {
     expect(ex?.translation).toBeNull();
     expect(workedExample(a, undefined)).toBeUndefined();
   });
+
+  const evq = (citationId: string, ruleVersion: string, quote: string, translation: string | null) => ({
+    citationId, ruleVersion, snapshotId: "s", sha256: "x", url: "u", publisher: "p", quote, translation, interpretation: "i", unresolved: [],
+  });
+  const withPair = (pairId: string, output: string, evidence: unknown[]) => {
+    const base = app("x", [{ ...row(output, 1, 2), pairId }]);
+    return { ...base, outputs: { [output]: output === "m" ? jpy : usd }, evidence } as unknown as AppSiteData;
+  };
+
+  it("JP: picks the age 3 to high school line, not the under-3 line, in either array order", () => {
+    const under3 = evq("monthlyAllowanceYen@post-2024-10#2", "monthlyAllowanceYen@post-2024-10", "3歳未満 15,000円（第3子以降は30,000円）", "Under 3 years old: 15,000 yen (30,000 yen from the third child onward).");
+    const school = evq("monthlyAllowanceYen@post-2024-10#3", "monthlyAllowanceYen@post-2024-10", "3歳以上高校生年代まで 10,000円（第3子以降は30,000円）", "Age 3 up to high school age: 10,000 yen (30,000 yen from the third child onward).");
+    for (const order of [[under3, school], [school, under3]]) {
+      const a = withPair("JP-01-02", "monthlyAllowanceYen", order);
+      expect(workedExample(a, leadFigures([a])[0])?.citationId).toBe("monthlyAllowanceYen@post-2024-10#3");
+    }
+  });
+
+  it("US: scores the quote, not the 'not applicable' placeholder, and shows the dollar figure", () => {
+    const na = "not applicable, source is English";
+    const header = evq("standardDeductionCents@2025-revised#0", "standardDeductionCents@2025-revised", "Section 63(c)(7) provides the standard deduction amounts as follows:", na);
+    const amount = evq("standardDeductionCents@2025-revised#1", "standardDeductionCents@2025-revised", "Unmarried individuals (other than surviving spouses and heads of households) $15,750", na);
+    const law = evq("standardDeductionCents@2025-revised#2", "standardDeductionCents@2025-revised", "The OBBBA was signed into law on July 4, 2025.", na);
+    for (const order of [[header, amount, law], [law, amount, header], [amount, header, law]]) {
+      const a = withPair("US-01-02", "incomeTaxCents", order);
+      const ex = workedExample(a, leadFigures([a])[0]);
+      expect(ex?.citationId).toBe("standardDeductionCents@2025-revised#1");
+      expect(ex?.translation).toBeNull();
+    }
+  });
 });

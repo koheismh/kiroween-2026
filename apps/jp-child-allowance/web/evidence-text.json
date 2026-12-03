@@ -108,8 +108,8 @@
     ]
   },
   "monthlyAllowanceYen@post-2024-10#5": {
-    "translation": "Elder siblings etc. (children who are past the first March 31 after reaching 18, up to the first March 31 on or after reaching 22, and who are an economic burden on their parents etc.; the same below). The person must provide care equivalent to custody for them and bear their living costs (a \"confirmation of care equivalent to custody and bearing of living costs\" or similar must be submitted).",
-    "interpretation": "The \"Aged 18 to 22 and financially supported\" checkbox in the app stands for this condition. The app takes the checkbox as given and does not check the paperwork.",
+    "translation": "People who provide care equivalent to custody for, and bear the living costs of, a child's elder siblings etc. (the same below: children for whom their parents etc. bear a financial burden, who are past the first March 31 after turning 18 and up to the first March 31 on or after turning 22). A \"confirmation of care equivalent to custody and bearing of living costs\" or similar must be submitted.",
+    "interpretation": "This quote is in the page's list of people who newly need to apply after the reform. The pack uses it only to define which elder siblings aged 18 to 22 count when ranking a child as the third child. The \"Aged 18 to 22 and financially supported\" checkbox in the app stands for this condition. The app takes the checkbox as given and does not check the paperwork.",
     "unresolved": [
       "Whether a household meets the care and living-cost condition is not checked. The app trusts the checkbox.",
       "Months where an elder sibling reaches age 22 are not verified and are not shown."

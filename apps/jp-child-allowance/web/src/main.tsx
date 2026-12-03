@@ -162,7 +162,7 @@ function App() {
                   onInput={(e) => set({ knowledgeDate: e.currentTarget.value })}
                 />
                 <div class="hint" id="hint-known">
-                  Historical replay: uses only the rules that were published on this date, from saved official snapshots. It is not live detection.
+                  Historical replay: uses only the rules known by this date, from saved official snapshots (snapshot dates are used as upper bounds where the exact publication date is unknown). It is not live detection.
                 </div>
                 <FieldErrors view={view} path={FIELD_PATH.knowledge} />
               </div>

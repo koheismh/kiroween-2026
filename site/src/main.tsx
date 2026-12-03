@@ -82,7 +82,9 @@ function Workflow() {
     <section class="stack">
       <h2>The change workflow</h2>
       <p class="section-lead">
-        Every rule change goes through the same reviewable path. Agents draft; deterministic code checks; a human decides.
+        The kit defines this reviewable path: agents draft, deterministic code checks, a human decides. The production packs were
+        built in spike S1. Only the US 2025 standard deduction change ran through the full workflow, as a historical experiment (S5,
+        result: partial).
       </p>
       <ol class="steps">
         <li>
@@ -221,7 +223,10 @@ function Honesty() {
       <h2>What this is, and is not</h2>
       <ul>
         <li>Replays use real historical snapshots. They are not live detection; there is no live monitoring.</li>
-        <li>Impact numbers come from synthetic households (invented), with results checked against official sources.</li>
+        <li>
+          Impact numbers come from synthetic households (invented). Expected values were derived with ChatGPT's help, then attested
+          by the developer against official sources (spot-checked, not blind).
+        </li>
         <li>Outputs are demonstration estimates, not legal or tax advice.</li>
         <li>
           Rule engines and AI-assisted rule maintenance are not new. <a href="https://openfisca.org">OpenFisca</a> and LexImpact
@@ -239,8 +244,8 @@ function Honesty() {
           then passed all three gates. It was not an agent self-correction, so the experiment counts as partial.
         </li>
         <li>
-          Ground-truth examples were derived with ChatGPT from official snapshots, then attested by the developer after targeted
-          checks. The process was not blind.
+          Ground-truth examples were derived with ChatGPT's help from official snapshots, then attested by the developer after
+          spot checks. The process was not blind.
         </li>
       </ul>
     </section>
@@ -270,8 +275,9 @@ function App() {
         <div class="container">
           <Disclaimer />
           <p class="small">
-            Source: Children and Families Agency (Japan), used under the <a href={CFA_COPYRIGHT_URL}>CFA copyright policy</a>. US
-            figures come from IRS Internal Revenue Bulletins; the IRS licence statement has not been verified.
+            Source: Children and Families Agency (Japan); see its <a href={CFA_COPYRIGHT_URL}>copyright policy</a>. The developer has
+            not yet confirmed that the CFA terms cover this use. US figures come from IRS Internal Revenue Bulletins; the IRS
+            licence statement has not been verified.
           </p>
         </div>
       </footer>

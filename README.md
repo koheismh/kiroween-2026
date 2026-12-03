@@ -14,7 +14,7 @@ source snapshot -> diff -> agent-drafted proposal -> deterministic gates -> huma
 Each app owns its facts schema, rule pack, sources, and UI. Evaluation takes `(facts, period, knowledgeDate)` and never reads the clock or network. Out-of-scope or unverified cases return `unsupported` with a reason code, never a guessed number.
 
 ## Before/after figures
-Synthetic households, checked against human-attested examples (not real people). The "as known on" control is a **historical replay**, not live detection.
+Synthetic households (not real people) with expected values derived with ChatGPT's help and attested by the developer against official sources (spot-checked, not blind). The "as known on" control is a **historical replay**, not live detection.
 
 | Case | Output | Before | After |
 |---|---|---|---|
@@ -47,11 +47,11 @@ This detects: silent modification of a pack, gate report, or lock after approval
 This does not defend against: a developer who controls both the key and the repository, or a single unreviewed commit that changes the public key, the anchor, and the approval record together. Review changes to `trust-anchor.json` and compare the key id with one you recorded elsewhere.
 Verifying a stored gate report shows it was not altered. It does not show the gates ran; `approve` recomputes the gates.
 
-**Passphrase.** The protection of `approve` is the key passphrase, not secrecy of the key file. `approve` also accepts the passphrase from `CHANGELING_PASSPHRASE`: never set that variable persistently in your shell or profile, because any process (including an agent) that can read the key file and environment could then sign. Agents must never run `approve`, `attest`, or `keygen`. A guard hook asks before shell commands that mention them; it is a safeguard, not a security boundary (tested in Default mode only; Autopilot and spec sub-agent sessions are not tested).
+**Passphrase.** The protection of `approve` is the key passphrase, not secrecy of the key file. `approve` also accepts the passphrase from `CHANGELING_PASSPHRASE`: never set that variable persistently in your shell or profile, because any process (including an agent) that can read the key file and environment could then sign. Agents must never run `approve`, `attest`, or `keygen`. A guard hook asks before shell commands that mention them; it is a safeguard, not a security boundary. The classifier was tested with sample payloads only, not inside a real Kiro session. An earlier regex version was confirmed in Default mode only.
 
 ## How Kiro was used
 - Spec, steering, hooks, and a specs-driven workflow drove the build; Kiro agents wrote most of the code and tests. The developer approved scope, reviewed, and runs `keygen`, `approve`, `attest`, and deploy.
-- Ground-truth examples were attested by the human developer. Agent-generated tests are not ground truth.
+- Ground-truth expected values were derived with ChatGPT's help, then attested by the human developer against official sources. The checks were spot checks, not blind. Agent-generated tests are not ground truth.
 - Failed attempts, kept in the record (`docs/spikes/s5.md`): the unedited agent-drafted proposal for the US rule change **failed** the citations gate (4 `QUOTE_NOT_FOUND`, an en dash corrupted to mojibake by a PowerShell read). A later run passes all gates only after a human-directed repair of four quotes; that is not agent self-correction. The agent also inferred a `knownFrom` date (2025-11-03) that comes from no source text. The production US pack keeps the 2025-07-04 enactment date; the S5 proposals are historical experimental evidence.
 - Kiro Crew (separate repository `koheismh/changeling-crew`) reviews proposals as advice only and is not a runtime dependency. Crew cannot authenticate gate reports. Only one of the S5 runs went through the installed Crew app; earlier prompt attempts and runs are recorded in `docs/spikes/s4.md` and `s5.md`, including failures.
 - Independent review: `docs/spikes/checkpoint-2-review.md` (supplied by the developer, not re-verified by the agent).
@@ -62,7 +62,7 @@ Outputs are demonstration estimates, not legal or tax advice. Impact numbers com
 Rule engines and AI-assisted rule maintenance are not new: see [OpenFisca](https://openfisca.org) and LexImpact. The claim here is limited to a small reusable change-control skeleton with machine-checked citations, approval verified at build time, and reuse in two distinct apps.
 
 ## Source snapshots and licensing
-Source: Children and Families Agency (CFA), Japan, for the JP snapshots. CFA content is used under the terms of the CFA copyright policy: <https://www.cfa.go.jp/copyright-policy>. Whether it is covered by "CFA Public Data License 1.0" was not checked by the agent; the developer must confirm before a license version is named. The IRS licence statement was **not verified**. Details: `apps/NOTICE.md`. Original-language sources are preserved unmodified.
+Source: Children and Families Agency (CFA), Japan, for the JP snapshots. See the CFA copyright policy: <https://www.cfa.go.jp/copyright-policy>. The developer has not yet confirmed that the CFA terms cover this use, and no license version is named (including "CFA Public Data License 1.0"). The IRS licence statement was **not verified**. Details: `apps/NOTICE.md`. Original-language sources are preserved unmodified.
 
 | Snapshot id | Role | Original URL | Retrieved | SHA-256 | Publisher |
 |---|---|---|---|---|---|

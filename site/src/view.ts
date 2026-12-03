@@ -74,6 +74,14 @@ export interface WorkedExample {
 const NOT_APPLICABLE = /^not applicable/i;
 
 /**
+ * Passage that supports the lead figure of a pair, where scoring alone cannot tell (JP-01-02: children aged 11, 8 and 5,
+ * so the "age 3 up to high school age" line applies, not the "under 3" line).
+ */
+const PREFERRED_CITATION: Record<string, string> = {
+  "JP-01-02": "monthlyAllowanceYen@post-2024-10#3",
+};
+
+/**
  * Worked example for one app: the lead figure plus one evidence entry from the snapshot behind the "after" result.
  * Everything is read from site data. Entries naming the figure's output come first, then entries that mention money.
  * Returns undefined when there is no figure or no matching evidence.
@@ -83,9 +91,19 @@ export function workedExample(app: AppSiteData, figure: Figure | undefined): Wor
   const snap = figure.row.afterRef.sourceId;
   const pool = app.evidence.filter((e) => e.snapshotId === snap);
   if (pool.length === 0) return undefined;
-  const score = (e: (typeof pool)[number]): number =>
-    (e.ruleVersion.startsWith(`${figure.row.output}@`) ? 2 : 0) + (/yen|\$|dollar/i.test(e.translation ?? e.quote) ? 1 : 0);
-  const best = pool.reduce((a, b) => (score(b) > score(a) ? b : a));
+  const preferred = PREFERRED_CITATION[figure.row.pairId];
+  const score = (e: (typeof pool)[number]): number => {
+    // Score the quote itself. A "not applicable" translation placeholder carries no text to score.
+    const tr = e.translation && !NOT_APPLICABLE.test(e.translation) ? e.translation : "";
+    const text = `${e.quote} ${tr}`;
+    return (
+      (e.citationId === preferred ? 8 : 0) +
+      (e.ruleVersion.startsWith(`${figure.row.output}@`) ? 4 : 0) +
+      (/\$\s?\d|\d[\d,]*\s?(yen|円)|円/i.test(text) ? 2 : 0)
+    );
+  };
+  // Tie-safe: equal scores are broken by citation id, never by array order.
+  const best = [...pool].sort((a, b) => score(b) - score(a) || (a.citationId < b.citationId ? -1 : a.citationId > b.citationId ? 1 : 0))[0]!;
   const tr = best.translation;
   return {
     figure,

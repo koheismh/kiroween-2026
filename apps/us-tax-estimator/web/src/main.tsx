@@ -228,7 +228,7 @@ function ExperimentNote() {
       <p>
         During development an AI agent drafted a change proposal for the 2025 standard deduction. The unedited proposal failed the
         project's citations gate and was corrected by a human. That proposal and its corrected candidate are kept in the repository as
-        evidence of the workflow. They are not loaded by this page: the estimator above uses only the approved production pack, and no
+        evidence of the workflow. They are not loaded by this page: the estimator above uses only the production pack (the badge states its approval status), and no
         date from the experiment is used as a production value.
       </p>
     </section>

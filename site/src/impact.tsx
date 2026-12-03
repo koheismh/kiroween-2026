@@ -97,7 +97,7 @@ function App() {
         <h1>Impact report</h1>
         <div class="row">
           <span class="badge warn">historical replay</span>
-          <span class="badge info">synthetic cases (invented households; results checked against official sources)</span>
+          <span class="badge info">synthetic cases (invented households; expected values derived with ChatGPT's help, attested by the developer against official sources, spot-checked, not blind)</span>
         </div>
         <p class="section-lead">
           Each row compares the same household under an earlier and a later rule state, using the app's production rule pack. Values
@@ -114,8 +114,8 @@ function App() {
       <footer class="site-footer">
         <div class="container">
           <p class="small">
-            Source: Children and Families Agency (Japan), <a href={CFA_COPYRIGHT_URL}>copyright policy</a>. US figures: IRS Internal
-            Revenue Bulletins (licence statement not verified).
+            Source: Children and Families Agency (Japan); see its <a href={CFA_COPYRIGHT_URL}>copyright policy</a> (terms not yet
+            confirmed by the developer). US figures: IRS Internal Revenue Bulletins (licence statement not verified).
           </p>
         </div>
       </footer>
