@@ -8,6 +8,8 @@ import "./styles.css";
 import { ApprovalBadge, BuildBanner, Disclaimer, SiteHeader } from "@shared/components.tsx";
 import { buildBreakdown, type BreakdownView } from "./breakdown.ts";
 import { LABEL_OFFICIAL, selectEvidence, type EvidenceItem } from "./evidence-view.ts";
+import { APPROVAL_MEANING, NOT_APPROVED_NOTE } from "../../../../site/src/copy.ts";
+import { initialForm, presetForm, type PresetName } from "./presets.ts";
 import { DEFAULT_FORM, buildView, type FormState, type View } from "./view-model.ts";
 
 const TAX_YEARS = ["2025", "2024", "2026"];
@@ -228,7 +230,7 @@ function ExperimentNote() {
       <p>
         During development an AI agent drafted a change proposal for the 2025 standard deduction. The unedited proposal failed the
         project's citations gate and was corrected by a human. That proposal and its corrected candidate are kept in the repository as
-        evidence of the workflow. They are not loaded by this page: the estimator above uses only the production pack (the badge states its approval status), and no
+        evidence of the workflow. They are not loaded by this page: the estimator above uses only the production pack embedded in this build (the badge states its approval status), and no
         date from the experiment is used as a production value.
       </p>
     </section>
@@ -236,11 +238,15 @@ function ExperimentNote() {
 }
 
 function App() {
-  const [form, setForm] = useState<FormState>(DEFAULT_FORM);
+  const [form, setForm] = useState<FormState>(() => initialForm(window.location.search, DEFAULT_FORM));
   const view = useMemo(() => buildView(siteData.pack, siteData.outputs, form), [form]);
   const breakdown = useMemo<BreakdownView>(() => (view.kind === "ok" ? buildBreakdown(siteData.pack, form) : { kind: "none" }), [view, form]);
   const evidence = useMemo(() => (view.kind === "ok" ? selectEvidence(siteData.evidence, view.trace) : []), [view]);
   const set = (p: Partial<FormState>) => setForm((f) => ({ ...f, ...p }));
+  const applyPreset = (name: PresetName) => {
+    const next = presetForm(name);
+    if (next) setForm(next);
+  };
   return (
     <>
       <BuildBanner mode={siteData.buildMode} />
@@ -252,6 +258,25 @@ function App() {
         </div>
       </div>
       <main class="container stack">
+        <section class="card try-it" aria-label="Try the 2025 change">
+          <h2 style="margin-top:0">Try the 2025 standard deduction change</h2>
+          <p>
+            The standard deduction for single filers in 2025 rose from $15,000 to $15,750 under the law signed on July 4, 2025. This is a historical replay on a synthetic
+            household.
+          </p>
+          <div class="row">
+            <button type="button" class="btn" onClick={() => applyPreset("before")}>Before the change is known</button>
+            <button type="button" class="btn" onClick={() => applyPreset("after")}>After the change is known</button>
+          </div>
+          <p class="hint">
+            Each button fills in the same household from the project's attested example pair, at a date before or after the law. Then move the "As known on" date and watch
+            the answer switch between the old and the new rules.
+          </p>
+          <p class="small muted" title={APPROVAL_MEANING}>
+            {APPROVAL_MEANING}
+            {siteData.approval.status === "verified" ? "" : ` ${NOT_APPROVED_NOTE}`}
+          </p>
+        </section>
         <div class="us-layout">
           <Form form={form} set={set} />
           <Result view={view} />

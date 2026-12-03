@@ -63,12 +63,15 @@ function AppImpact({ app }: { app: AppSiteData }) {
                         <span class="badge info">{KIND_LABEL[r.kind]}</span>
                       </td>
                       <td class="small">
-                        <span>
-                          Before: {r.beforeRef.exampleId}, {r.beforeRef.sourceId}, {r.beforeRef.locator}
-                        </span>
-                        <span>
-                          After: {r.afterRef.exampleId}, {r.afterRef.sourceId}, {r.afterRef.locator}
-                        </span>
+                        <details>
+                          <summary>Sources</summary>
+                          <span>
+                            Before: {r.beforeRef.exampleId}, {r.beforeRef.sourceId}, {r.beforeRef.locator}
+                          </span>
+                          <span>
+                            After: {r.afterRef.exampleId}, {r.afterRef.sourceId}, {r.afterRef.locator}
+                          </span>
+                        </details>
                       </td>
                     </tr>
                   ))}
@@ -100,11 +103,17 @@ function App() {
           <span class="badge info">synthetic cases (invented households; expected values derived with ChatGPT's help, attested by the developer against official sources, spot-checked, not blind)</span>
         </div>
         <p class="section-lead">
-          Each row compares the same household under an earlier and a later rule state, using the app's production rule pack. Values
-          keep their own unit and currency. Nothing is summed or averaged across rows, outputs, apps or currencies; the only aggregate is
-          a count of changed and unchanged pairs per output. "Correct at the time, superseded" means the earlier answer was right under
-          the rules then known; it is not an error. This is a replay of real snapshots, not live detection.
+          Each row compares the same household under an earlier and a later rule state. Nothing is summed across rows, apps or
+          currencies. This is a replay of real snapshots, not live detection.
         </p>
+        <details class="fold">
+          <summary>How to read this page</summary>
+          <p>
+            Values keep their own unit and currency, and the rule pack used is each app's production pack. The only aggregate is a
+            count of changed and unchanged pairs per output. "Correct at the time, superseded" means the earlier answer was right
+            under the rules then known; it is not an error.
+          </p>
+        </details>
         {siteIndex.apps.length === 0 && <p class="notice warn">No app data in this build.</p>}
         {siteIndex.apps.map((app) => (
           <AppImpact app={app} key={app.appId} />

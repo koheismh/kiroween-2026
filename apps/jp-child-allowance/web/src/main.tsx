@@ -7,6 +7,9 @@ import "./app.css";
 import { ApprovalBadge, BuildBanner, Disclaimer, SiteHeader } from "@shared/components.tsx";
 import { approvalLabel } from "@shared/labels.ts";
 import { BoundaryCaveats, EvidenceView } from "./evidence.tsx";
+import { APPROVAL_MEANING, NOT_APPROVED_NOTE } from "../../../../site/src/copy.ts";
+import { initialForm, presetForm } from "./presets.ts";
+import type { PresetName } from "./presets.ts";
 import { DEFAULT_FORM, evaluateForm, FIELD_PATH, reasonsAt } from "./view-model.ts";
 import type { FormState, ResultView } from "./view-model.ts";
 
@@ -108,9 +111,13 @@ function Trace({ view }: { view: ResultView }) {
 }
 
 function App() {
-  const [form, setForm] = useState<FormState>(DEFAULT_FORM);
+  const [form, setForm] = useState<FormState>(() => initialForm(window.location.search, DEFAULT_FORM));
   const { view } = useMemo(() => evaluateForm(siteData.pack, siteData.outputs, form), [form]);
   const set = (patch: Partial<FormState>) => setForm((f) => ({ ...f, ...patch }));
+  const applyPreset = (name: PresetName) => {
+    const next = presetForm(name);
+    if (next) setForm(next);
+  };
   const setChild = (i: number, patch: Partial<FormState["children"][number]>) =>
     setForm((f) => ({ ...f, children: f.children.map((c, j) => (j === i ? { ...c, ...patch } : c)) }));
 
@@ -122,13 +129,37 @@ function App() {
         <div>
           <h1>Japan child allowance estimator</h1>
           <p class="muted">
-            Monthly child allowance (jidō teate) for one household, before and after the October 2024 reform. Change any input and the result updates.
+            Child allowance (jidō teate, a Japanese government payment each month for each child) for one household, before and after the October 2024 reform. Change any input and the result updates.
           </p>
           <p class="row">
             <ApprovalBadge approval={siteData.approval} />
             <span class="badge info">{siteData.buildMode === "development" ? "Development build" : "Release build"}</span>
           </p>
+          <p class="small muted" title={APPROVAL_MEANING}>
+            {APPROVAL_MEANING}
+            {siteData.approval.status === "verified" ? "" : ` ${NOT_APPROVED_NOTE}`}
+          </p>
         </div>
+
+        <section class="card try-it" aria-labelledby="try-h">
+          <h2 id="try-h">Try the October 2024 reform</h2>
+          <p>
+            From October 2024 the income limit no longer applies, eligibility reaches high school age, the third child onward gets a higher amount, and payments come
+            every two months. This is a historical replay on a synthetic household.
+          </p>
+          <div class="row">
+            <button type="button" class="btn" onClick={() => applyPreset("before")}>
+              Before the change is known
+            </button>
+            <button type="button" class="btn" onClick={() => applyPreset("after")}>
+              After the change is known
+            </button>
+          </div>
+          <p class="hint">
+            Each button fills in the same household from the project's attested example pair, at a date before or after the reform. Then move the "As known on" date and
+            watch the answer switch between the old and the new rules.
+          </p>
+        </section>
 
         <div class="layout">
           <form class="stack" onSubmit={(e) => e.preventDefault()} aria-label="Household">
@@ -162,7 +193,7 @@ function App() {
                   onInput={(e) => set({ knowledgeDate: e.currentTarget.value })}
                 />
                 <div class="hint" id="hint-known">
-                  Historical replay: uses only the rules known by this date, from saved official snapshots (snapshot dates are used as upper bounds where the exact publication date is unknown). It is not live detection.
+                  Historical replay: uses the rules whose saved official page is dated on or before this date. Saved-page dates are upper bounds on the real publication date. It is not live detection.
                 </div>
                 <FieldErrors view={view} path={FIELD_PATH.knowledge} />
               </div>

@@ -15,6 +15,7 @@ import {
   type WorkedExample,
 } from "./view.ts";
 import { pairTitle } from "./pairs.ts";
+import { APPROVAL_MEANING, GLOSSARY, INTRO_SENTENCE, NOT_APPROVED_NOTE, presetHref, REFORM_CARDS, WHY_LINES } from "./copy.ts";
 
 const apps = siteIndex.apps;
 const figures = leadFigures(apps);
@@ -23,6 +24,7 @@ const figureFor = (appId: string): Figure | undefined => figures.find((f) => f.a
 function FigureCard({ appId }: { appId: string }) {
   const fig = figureFor(appId);
   const t = appTitle(appId);
+  const reform = REFORM_CARDS.find((c) => c.appId === appId);
   if (!fig) {
     return (
       <div class="card figure-card empty">
@@ -34,7 +36,18 @@ function FigureCard({ appId }: { appId: string }) {
   return (
     <div class="card figure-card">
       <div class="app-name">{t.name}</div>
-      <p class="small muted">{pairTitle(fig.row.pairId)}</p>
+      {reform && (
+        <div class="reform">
+          <h2 class="reform-h">{reform.heading}</h2>
+          <ul class="reform-list">
+            {reform.changes.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+          </ul>
+          <p class="reform-when">{reform.when}</p>
+        </div>
+      )}
+      <p class="household">Household: {pairTitle(fig.row.pairId)}</p>
       <div class="figure" aria-label={`${fig.meta.label} before and after`}>
         <span class="value old">{fig.before}</span>
         <span class="arrow" aria-hidden="true">→</span>
@@ -43,7 +56,15 @@ function FigureCard({ appId }: { appId: string }) {
       <div class="unit">
         {fig.meta.label}, {fig.meta.per}. <span class="delta">{fig.delta}</span>
       </div>
-      <p class="small muted">Synthetic case, historical replay.</p>
+      <p class="reform-note">{reform ? reform.note : "Synthetic case, historical replay."}</p>
+      <div class="row">
+        <a class="btn" href={presetHref(appId, "before")}>
+          Open with the old rules
+        </a>
+        <a class="btn secondary-on-card" href={presetHref(appId, "after")}>
+          Open with the new rules
+        </a>
+      </div>
     </div>
   );
 }
@@ -54,10 +75,12 @@ function Hero() {
       <div class="container">
         <div class="eyebrow">Changeling Kit</div>
         <h1>When official rules change, rule-based apps quietly become wrong.</h1>
-        <p class="lead">
-          Same household, same facts, different answer after the rules changed. Two apps built on one small change-control kit show
-          what moved and why.
-        </p>
+        <p class="lead intro">{INTRO_SENTENCE}</p>
+        <ul class="why">
+          {WHY_LINES.map((l) => (
+            <li key={l}>{l}</li>
+          ))}
+        </ul>
         <div class="grid">
           {["jp-child-allowance", "us-tax-estimator"].map((id) => (
             <FigureCard appId={id} key={id} />
@@ -66,12 +89,13 @@ function Hero() {
         <div class="cta-row">
           {["jp-child-allowance", "us-tax-estimator"].map((id) => (
             <a class="btn" href={`./${id}/`} key={id}>
-              Open: {appTitle(id).name}
+              Try the {id === "jp-child-allowance" ? "Japan" : "US"} example
             </a>
           ))}
           <a class="btn secondary" href="./impact.html">Impact report</a>
           <a class="btn secondary" href={REPO_URL}>Repository</a>
         </div>
+        <p class="try-hint">Try it: in either app, change the "as known on" date and watch the answer switch between the old and the new rules.</p>
       </div>
     </section>
   );
@@ -82,13 +106,15 @@ function Workflow() {
     <section class="stack">
       <h2>The change workflow</h2>
       <p class="section-lead">
-        The kit defines this reviewable path: agents draft, deterministic code checks, a human decides. The production packs were
+        The kit defines this reviewable path: agents draft, fixed code checks, a human decides. The production packs were
         built in spike S1. Only the US 2025 standard deduction change ran through the full workflow, as a historical experiment (S5,
         result: partial).
       </p>
+      <details class="fold">
+      <summary>Show the seven steps and the Crew reviews</summary>
       <ol class="steps">
         <li>
-          <strong>Source snapshot.</strong> The official document is saved in its original language with a SHA-256 hash.
+          <strong>Source snapshot.</strong> The official document is saved in its original language with a fingerprint (SHA-256 hash).
         </li>
         <li>
           <strong>Diff.</strong> A new snapshot is compared with the old one to find what changed.
@@ -97,11 +123,12 @@ function Workflow() {
           <strong>Agent-drafted proposal.</strong> An agent proposes a rule-pack change with quotes from the source.
         </li>
         <li>
-          <strong>Deterministic gates.</strong> Schema, citation (quote exists in snapshot) and ground-truth checks. No model is involved.
+          <strong>Automatic checks (gates).</strong> Schema, citation (quote exists in snapshot) and ground-truth checks (the rules
+          reproduce human-checked example answers). No model is involved.
         </li>
         <li class="advice">
-          <strong>Crew review (advice, not approval).</strong> A reviewer agent reads the proposal and the gate report. It cannot
-          authenticate gate reports. This step is a <em>historical experiment, not production</em>.
+          <strong>Crew review (advice, not approval).</strong> Kiro Crew, an AI review assistant in a separate repository, reads the
+          proposal and the gate report. It cannot authenticate gate reports. This step is a <em>historical experiment, not production</em>.
           <div class="stack small" style="margin-top: 0.5rem">
             {CREW_REVIEWS.map((r) => (
               <div class="card" key={r.run}>
@@ -117,13 +144,13 @@ function Workflow() {
           </div>
         </li>
         <li class="human">
-          <strong>Human approval.</strong> The developer signs the pack, the gate report and the ground-truth lock. Release builds
-          refuse packs without a valid signature.
+          <strong>Human approval.</strong> {APPROVAL_MEANING} Release builds refuse packs without a valid signature.
         </li>
         <li>
           <strong>Impact report.</strong> Attested before/after households show what the change did, per output and in its own unit.
         </li>
       </ol>
+      </details>
     </section>
   );
 }
@@ -166,7 +193,7 @@ function Worked() {
             )}
             <p class="small muted">
               The check confirms the quote exists in the snapshot. It does not verify legal interpretation.{" "}
-              <a href={ex.url}>Archived source</a>
+              <a href={ex.url}>Source page</a>
             </p>
           </div>
         ))}
@@ -180,6 +207,10 @@ function Approval() {
     <section class="stack">
       <h2>Approval status</h2>
       <p class="section-lead">Checked when the site was built. The browser does not re-verify signatures.</p>
+      <p class="notice">
+        {APPROVAL_MEANING}
+        {apps.some((a) => a.approval.status !== "verified") ? ` ${NOT_APPROVED_NOTE}` : ""}
+      </p>
       <div class="grid">
         {apps.length === 0 && <p class="muted">No app data in this build.</p>}
         {apps.map((app) => (
@@ -188,7 +219,9 @@ function Approval() {
             <p>
               <ApprovalBadge approval={app.approval} />
             </p>
-            <p class="small muted">Pack digest: {app.packDigest ? <code>{app.packDigest.slice(0, 16)}…</code> : "n/a"}</p>
+            <p class="small muted">
+              Rule pack fingerprint (SHA-256, first 16 characters): {app.packDigest ? <code>{app.packDigest.slice(0, 16)}…</code> : "n/a"}
+            </p>
           </div>
         ))}
       </div>
@@ -217,6 +250,24 @@ function Reuse() {
   );
 }
 
+function Glossary() {
+  return (
+    <section class="stack">
+      <details class="fold">
+        <summary>Plain-English glossary</summary>
+        <dl class="glossary">
+          {GLOSSARY.map((g) => (
+            <div key={g.term}>
+              <dt>{g.term}</dt>
+              <dd>{g.meaning}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+    </section>
+  );
+}
+
 function Honesty() {
   return (
     <section class="stack">
@@ -231,7 +282,7 @@ function Honesty() {
         <li>
           Rule engines and AI-assisted rule maintenance are not new. <a href="https://openfisca.org">OpenFisca</a> and LexImpact
           already exist. This is a small reusable change-control skeleton with machine-checked quotes, approval verified at build
-          time, and proof of reuse in two apps.
+          time, and evidence of reuse in two apps.
         </li>
         <li>
           A quote check verifies that a quote exists in a snapshot. It does not verify legal interpretation. English translations are
@@ -265,10 +316,11 @@ function App() {
       </SiteHeader>
       <Hero />
       <main class="container stack">
-        <Workflow />
-        <Worked />
         <Approval />
         <Reuse />
+        <Worked />
+        <Workflow />
+        <Glossary />
         <Honesty />
       </main>
       <footer class="site-footer">

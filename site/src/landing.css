@@ -44,3 +44,27 @@
 td .small { display: block; }
 
 .quote { margin: 0.25rem 0 0.75rem; padding: 0.5rem 0.75rem; border-left: 3px solid var(--border, #bbb); overflow-wrap: anywhere; white-space: pre-wrap; font-size: 0.9rem; max-height: 14rem; overflow: auto; }
+
+/* Plain-English introduction and reform cards. */
+.hero .intro { font-size: 1.25rem; font-weight: 600; opacity: 1; }
+.hero .why { max-width: 42rem; margin: 0 0 var(--space-4); padding-left: 1.2rem; opacity: 0.95; }
+.hero .why li + li { margin-top: var(--space-1); }
+.hero .try-hint { margin-top: var(--space-3); font-size: 0.95rem; }
+
+.figure-card .reform { margin-bottom: var(--space-3); padding: var(--space-3); background: var(--c-primary-soft); border-radius: var(--radius); }
+.figure-card .reform-h { font-size: 1.05rem; margin: 0 0 var(--space-2); color: var(--c-primary-dark); }
+.figure-card .reform-list { margin: 0 0 var(--space-2); padding-left: 1.2rem; color: var(--c-text); }
+.figure-card .reform-when { margin: 0; font-weight: 700; color: var(--c-text); }
+.figure-card .household { margin: 0 0 var(--space-2); color: var(--c-text); font-size: 0.95rem; }
+.figure-card .reform-note { margin: var(--space-2) 0 var(--space-3); font-weight: 600; color: var(--c-text); font-size: 0.9rem; }
+.hero .figure-card .btn { background: var(--c-primary); color: #fff; border-color: var(--c-primary); }
+.hero .figure-card .btn:hover { background: var(--c-primary-dark); color: #fff; }
+.hero .figure-card .btn.secondary-on-card { background: var(--c-surface); color: var(--c-primary); }
+.hero .figure-card .btn.secondary-on-card:hover { background: var(--c-primary-soft); color: var(--c-primary-dark); }
+
+.fold > summary { cursor: pointer; font-weight: 700; padding: var(--space-2) 0; }
+.fold[open] > summary { margin-bottom: var(--space-3); }
+.glossary > div + div { margin-top: var(--space-2); }
+.glossary dt { font-weight: 700; }
+.glossary dd { margin: 0; }
+td details > summary { cursor: pointer; font-size: 0.85rem; }
