@@ -37,9 +37,10 @@ npm run build:dev      # development build
 npm run build:release  # release build; fails unless both apps have a verified approval
 ```
 The static output is in `dist/`.
+Set `CHANGELING_TRUSTED_KEY_ID=<key id>` to pin the approver key from outside the repository; the build and `verify` then fail (`untrusted-key`) for any other key. Without it, `trust-anchor.json` in the repository is the only anchor.
 
 ## Approval trust boundary
-An approval is a valid Ed25519 signature over the canonical digests of the rule pack, the gate report, and the ground-truth lock. Canonical digests ignore formatting-only changes (whitespace, key order, line endings); content changes and unparseable files change the digest or fail. The loader recomputes the digests, then trusts the approver public key only if its key id (SHA-256 of the SPKI DER) matches a trust anchor: `apps/<app>/trust-anchor.json` (outside `approvals/`), an out-of-band key id given by the verifier (`--trust-key-id`, `CHANGELING_TRUSTED_KEY_ID`, or a web build constant), or both. With no anchor it fails closed.
+An approval is a valid Ed25519 signature over the canonical digests of the rule pack, the gate report, and the ground-truth lock. Canonical digests ignore formatting-only changes (whitespace, key order, line endings); content changes and unparseable files change the digest or fail. The loader recomputes the digests, then trusts the approver public key only if its key id (SHA-256 of the SPKI DER) matches a trust anchor: `apps/<app>/trust-anchor.json` (outside `approvals/`), an out-of-band key id given by the verifier (`--trust-key-id` or `CHANGELING_TRUSTED_KEY_ID` for `verify`; `CHANGELING_TRUSTED_KEY_ID` for the site build), or both. With no anchor it fails closed.
 
 Verification happens **at build time**. Release builds refuse unapproved packs. Browser re-verification is deferred and not claimed.
 

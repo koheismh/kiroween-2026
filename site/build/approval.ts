@@ -29,7 +29,7 @@ export function mapApprovalResult(result: VerifyApprovalResult, recordMissing: b
 }
 
 /** Read inputs once, verify, and return the verification outcome with the verified pack object. */
-export async function checkApproval(app: AppRoot): Promise<CheckedApp> {
+export async function checkApproval(app: AppRoot, trustedKeyId?: string): Promise<CheckedApp> {
   const { inputs, unparseable } = readApprovalInputs(app.dir);
   if (inputs.pack === undefined) {
     throw new Error(`${app.appId}: rules/pack.json is missing or unparseable; cannot build site data`);
@@ -44,7 +44,7 @@ export async function checkApproval(app: AppRoot): Promise<CheckedApp> {
   } else if (!rec.ok) {
     result = { ok: false, failed: "record", detail: `approval record is ${rec.reason}` };
   } else {
-    result = verifyApproval(inputs, rec.value, readPublicKey(app.dir), readTrustAnchors(app.dir));
+    result = verifyApproval(inputs, rec.value, readPublicKey(app.dir), readTrustAnchors(app.dir, trustedKeyId));
   }
   return { approval: mapApprovalResult(result, recordMissing), pack };
 }

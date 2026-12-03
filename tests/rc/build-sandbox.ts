@@ -6,12 +6,17 @@
 // ground truth, and keys are only read (copied), never written. Approval records are produced with
 // library functions and a temporary in-memory key; no command-line approval tooling is run.
 import { spawnSync } from "node:child_process";
+import { vi } from "vitest";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { REQUIRED_GATES } from "@changeling/core/dist/gates.js";
 import { appPath } from "@changeling/core/dist/node/approval-files.js";
 import { canonicalDigest, generateApproverKey, signPayload, type ApprovalPayload } from "@changeling/core/dist/node/signing.js";
+
+// Each build may take up to the spawnSync timeout below; the Vitest 5 s default is too short when
+// several build-heavy RC files run in parallel. Applies to every test file that imports this fixture.
+vi.setConfig({ testTimeout: 300_000 });
 
 export const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const APP_IDS = ["jp-child-allowance", "us-tax-estimator"] as const;
@@ -79,7 +84,7 @@ export class Sandbox {
    * Write gate report, public key, trust anchor and a signed record for the app's CURRENT pack and lock,
    * using a temporary key generated in memory. Library functions only.
    */
-  approve(id: AppId): void {
+  approve(id: AppId, sharedKey?: ReturnType<typeof generateApproverKey>): void {
     const dir = this.app(id);
     const dig = (v: unknown): string => {
       const d = canonicalDigest(v);
@@ -89,7 +94,7 @@ export class Sandbox {
     const pack = JSON.parse(readFileSync(appPath(dir, "pack"), "utf8"));
     const lock = JSON.parse(readFileSync(appPath(dir, "lock"), "utf8"));
     const gateReport = { schemaVersion: 1, packDigest: dig(pack), gates: REQUIRED_GATES.map((g) => ({ id: g, status: "pass" })) };
-    const key = generateApproverKey(PASS);
+    const key = sharedKey ?? generateApproverKey(PASS);
     const payload: ApprovalPayload = {
       packDigest: dig(pack),
       gateReportDigest: dig(gateReport),
@@ -110,14 +115,24 @@ export class Sandbox {
   }
 
   /** Run `node site/build.ts --mode <mode>` with the sandbox as root. */
-  build(mode: "development" | "release"): BuildResult {
-    const r = spawnSync(process.execPath, ["site/build.ts", "--mode", mode], {
+  build(mode: "development" | "release", extra: { env?: Record<string, string>; nodeArgs?: string[] } = {}): BuildResult {
+    const env = { ...process.env, ...extra.env };
+    if (!extra.env || !("CHANGELING_TRUSTED_KEY_ID" in extra.env)) delete env.CHANGELING_TRUSTED_KEY_ID;
+    const r = spawnSync(process.execPath, [...(extra.nodeArgs ?? []), "site/build.ts", "--mode", mode], {
       cwd: this.root,
+      env,
       encoding: "utf8",
       timeout: 240_000,
     });
     return { status: r.status, stdout: r.stdout ?? "", stderr: r.stderr ?? "" };
   }
+}
+
+/** Approve both apps with one temporary key; returns its key id. */
+export function approveBoth(sb: Sandbox): string {
+  const key = generateApproverKey(PASS);
+  for (const id of APP_IDS) sb.approve(id, key);
+  return key.keyId;
 }
 
 /** All file paths under a directory (relative, forward slashes). */

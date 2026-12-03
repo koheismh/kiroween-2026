@@ -4,13 +4,15 @@
 // output unless both apps are "verified"; builds into a temp directory and renames it to
 // dist/ only after every step passed.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
 import { canonicalDigest } from "@changeling/core/dist/node/signing.js";
 import type { AppSiteData, BuildMode, OutputMeta } from "@changeling/core";
 import { checkApproval, formatRefusal, releaseFailures, type AppRoot } from "./build/approval.ts";
+import { TRUSTED_KEY_ID_ENV } from "@changeling/core/dist/node/cli.js";
+import { SITE_DATA_KEY } from "./shared/vite-config.ts";
 import { buildEvidence } from "./build/evidence.ts";
 import { buildImpact } from "./build/impact.ts";
 
@@ -46,7 +48,9 @@ async function main(): Promise<void> {
   const commit = gitCommit();
   const roots: AppRoot[] = APP_IDS.map((appId) => ({ appId, dir: resolve(ROOT, "apps", appId) }));
   // Approval first: pack and approval inputs are read once, and a release refuses before any other work.
-  const checked = await Promise.all(roots.map((r) => checkApproval(r)));
+  // Same out-of-band pin as the CLI `verify` (core TRUSTED_KEY_ID_ENV); empty means unset.
+  const trustedKeyId = process.env[TRUSTED_KEY_ID_ENV] || undefined;
+  const checked = await Promise.all(roots.map((r) => checkApproval(r, trustedKeyId)));
   if (mode === "release") {
     const statuses = roots.map((r, i) => ({ appId: r.appId, approval: checked[i]!.approval }));
     if (releaseFailures(statuses).length > 0) {
@@ -76,9 +80,14 @@ async function main(): Promise<void> {
 
   rmSync(GENERATED, { recursive: true, force: true });
   mkdirSync(GENERATED, { recursive: true });
-  for (const a of apps) writeFileSync(resolve(GENERATED, `${a.appId}.json`), JSON.stringify(a));
-  writeFileSync(resolve(GENERATED, "all.json"), JSON.stringify({ buildMode: mode, apps }));
+  // The files are for the dev server and --data-only. The Vite plugin reads the in-memory copy below,
+  // serialized from the verified objects, so rewriting the files cannot change what a build embeds (S2).
+  const memory: Record<string, string> = {};
+  for (const a of apps) memory[`${a.appId}.json`] = JSON.stringify(a);
+  memory["all.json"] = JSON.stringify({ buildMode: mode, apps });
+  for (const [name, text] of Object.entries(memory)) writeFileSync(resolve(GENERATED, name), text);
   if (dataOnly) return;
+  (globalThis as Record<symbol, unknown>)[SITE_DATA_KEY] = memory;
 
   const finalDir = resolve(ROOT, mode === "release" ? "dist" : "dist-dev");
   const outDir = mode === "release" ? resolve(ROOT, ".build-tmp-release") : finalDir;
@@ -101,6 +110,18 @@ async function main(): Promise<void> {
   }
   if (mode === "release") {
     if (!existsSync(outDir)) throw new Error("release output missing");
+    // Post-build check (S2): each app bundle must embed the verified pack digest. This checks the digest
+    // string, not a recomputed digest of the embedded pack object (the in-memory data path is the main guard).
+    for (const a of apps) {
+      const verified = a.approval.packDigest;
+      const assets = resolve(outDir, a.appId, "assets");
+      const js = existsSync(assets) ? readdirSync(assets).filter((f) => f.endsWith(".js")) : [];
+      const text = js.map((f) => readFileSync(resolve(assets, f), "utf8")).join("\n");
+      if (!verified || a.packDigest !== verified || !text.includes(verified)) {
+        rmSync(outDir, { recursive: true, force: true });
+        throw new Error(`${a.appId}: emitted bundle does not embed the verified pack digest; release output removed`);
+      }
+    }
     renameSync(outDir, finalDir);
   }
   console.log(`${mode} build written to ${finalDir}`);

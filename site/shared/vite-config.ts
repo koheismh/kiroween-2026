@@ -13,6 +13,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 export const SITE_DIR = resolve(here, "..");
 export const GENERATED_DIR = resolve(SITE_DIR, "generated");
 
+/** globalThis key under which site/build.ts passes verified site data (file name -> JSON text) to the plugin. */
+export const SITE_DATA_KEY = Symbol.for("changeling.siteData");
+
 function siteDataPlugin(file: string | undefined): Plugin {
   const ids: Record<string, string> = {
     "virtual:site-data": "\0virtual:site-data",
@@ -27,6 +30,13 @@ function siteDataPlugin(file: string | undefined): Plugin {
       if (id === ids["virtual:site-data"] || id === ids["virtual:site-index"]) {
         const name = id === ids["virtual:site-data"] ? file : "all.json";
         if (!name) throw new Error(`no site data file configured for ${id}`);
+        const memory = (globalThis as Record<symbol, Record<string, string> | undefined>)[SITE_DATA_KEY];
+        if (memory) {
+          // Build orchestrated by site/build.ts: only the verified in-memory data is allowed.
+          const mem = memory[name];
+          if (mem === undefined) throw new Error(`no verified in-memory site data for ${name}`);
+          return `export default ${mem};`;
+        }
         const path = resolve(GENERATED_DIR, name);
         let text: string;
         try {
