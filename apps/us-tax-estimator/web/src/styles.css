@@ -1,17 +1,20 @@
-/* US estimator: ledger look. Teal accent, serif headings, two-pane layout from 56rem.
+/* US estimator: midnight ledger look. Indigo accent, serif headings, two-pane layout from 56rem.
    Shares only the tokens in site/shared/base.css. */
 :root {
-  --c-bg: #f3f6f4;
-  --c-primary: #0b6b5f;
-  --c-primary-dark: #07514a;
-  --c-primary-soft: #dff1ed;
+  --c-bg: #f3f3f9;
+  --c-primary: #33388f;
+  --c-primary-dark: #23266a;
+  --c-primary-soft: #e9eafb;
   --font-serif: Georgia, "Times New Roman", serif;
 }
 
 h1, h2, h3 { font-family: var(--font-serif); letter-spacing: -0.01em; }
 
 .us-hero {
-  background: linear-gradient(135deg, #0b6b5f 0%, #0d4f56 100%);
+  background-color: #2b3080;
+  background-image: var(--motif-stars), linear-gradient(135deg, var(--c-night) 0%, var(--c-night-2) 45%, #2b3080 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 320px 220px, auto;
   color: #fff;
 }
 .us-hero .container { padding-top: var(--space-5); padding-bottom: var(--space-5); }
@@ -54,18 +57,26 @@ h1, h2, h3 { font-family: var(--font-serif); letter-spacing: -0.01em; }
 .none-shown { font-family: var(--font-serif); font-size: 1.3rem; }
 
 .trace td.mono { white-space: nowrap; }
+/* Four short columns fit the result card; the shared 34rem table minimum cut off "Citations". */
+.us-result table.trace { min-width: 0; font-size: 0.875rem; }
+.us-result table.trace th, .us-result table.trace td { padding-left: var(--space-2); padding-right: var(--space-2); }
+.us-result table.trace td:nth-child(3) { white-space: nowrap; }
+.us-result table.trace td:nth-child(3) .small { display: block; }
 .result-meta { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
 
 /* Bracket breakdown: stacked rate bars on a ledger rule */
 .bands { list-style: none; margin: var(--space-3) 0; padding: 0; }
-.band { padding: var(--space-2) 0; border-bottom: 1px dotted var(--c-border); opacity: 0.55; }
-.band.active { opacity: 1; }
+/* Unused brackets are dimmed with color, not opacity, so every amount keeps at least 4.5:1 contrast. */
+.band { padding: var(--space-2) var(--space-2); border-bottom: 1px dotted var(--c-border); }
+.band:not(.active) .band-rate, .band:not(.active) .band-amount { color: var(--c-muted); font-weight: 500; }
+.band:not(.active) .band-bar { background: #f0f0f6; }
+.band.active { background: linear-gradient(90deg, var(--c-primary-soft), transparent 85%); border-radius: 6px; }
 .band-head { display: grid; grid-template-columns: 4rem 1fr auto; gap: var(--space-2); align-items: baseline; }
 .band-rate { font-family: var(--font-serif); font-weight: 700; font-size: 1.2rem; color: var(--c-primary-dark); }
 .band-range { font-size: 0.9rem; color: var(--c-muted); overflow-wrap: anywhere; }
 .band-amount { font-variant-numeric: tabular-nums; font-weight: 600; }
 .band-bar { height: 0.6rem; background: var(--c-primary-soft); border-radius: 0.3rem; margin-top: var(--space-1); overflow: hidden; }
-.band-fill { height: 100%; background: linear-gradient(90deg, #0b6b5f, #0d4f56); }
+.band-fill { height: 100%; background: linear-gradient(90deg, #33388f, #5b3fd6); }
 .band-total { display: flex; justify-content: space-between; align-items: baseline; border-top: 2px solid var(--c-text); padding-top: var(--space-2); font-family: var(--font-serif); font-size: 1.2rem; }
 
 .evidence { border: 1px solid var(--c-border); border-radius: var(--radius); padding: var(--space-2) var(--space-3); margin-bottom: var(--space-2); }
@@ -76,3 +87,6 @@ h1, h2, h3 { font-family: var(--font-serif); letter-spacing: -0.01em; }
 
 .result-head { justify-content: space-between; align-items: flex-start; }
 .try-it .row { margin-bottom: var(--space-2); }
+.us-result { position: relative; padding-top: calc(var(--space-4) + 4px); }
+.us-result::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; border-radius: var(--radius) var(--radius) 0 0; background: linear-gradient(90deg, var(--c-primary), #5b3fd6 60%, var(--c-ember)); }
+@media (min-width: 48rem) and (max-width: 64rem) { .us-result table.trace { font-size: 0.8rem; } }

@@ -98,7 +98,7 @@ function Hero() {
   return (
     <section class="hero">
       <div class="container">
-        <div class="eyebrow">Changeling Kit</div>
+        <div class="eyebrow">Changeling Kit · Kiroween 2026 · Skeleton Crew</div>
         <h1>When official rules change, rule-based apps quietly become wrong.</h1>
         <p class="lead intro">{INTRO_SENTENCE}</p>
         <ul class="why">

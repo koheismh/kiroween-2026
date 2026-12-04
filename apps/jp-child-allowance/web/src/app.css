@@ -5,7 +5,8 @@
   .side { position: sticky; top: var(--space-4); }
 }
 
-.result { border-top: 4px solid var(--c-primary); }
+.result { position: relative; padding-top: calc(var(--space-4) + 4px); }
+.result::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; border-radius: var(--radius) var(--radius) 0 0; background: linear-gradient(90deg, var(--c-primary), #7c5cff 60%, var(--c-ember)); }
 .result h2 { margin-top: 0; }
 .metric + .metric { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--c-border); }
 .metric-label { color: var(--c-muted); font-size: 0.9rem; font-weight: 600; }
