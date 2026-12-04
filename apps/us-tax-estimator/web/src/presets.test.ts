@@ -19,9 +19,18 @@ describe("parsePreset", () => {
       expect(parsePreset(s)).toBeUndefined();
     }
   });
-  it("falls back to the default form for unknown values", () => {
-    expect(initialForm("?preset=nope", DEFAULT_FORM)).toBe(DEFAULT_FORM);
-    expect(initialForm("?preset=before", DEFAULT_FORM)).not.toBe(DEFAULT_FORM);
+  it("opens on the before example when no preset is specified", () => {
+    const before = presetForm("before");
+    expect(before).toBeDefined();
+    for (const s of ["", "?", "?x=1", "?preset=", "?preset=nope", "?preset=BEFORE", "?preset=__proto__"]) {
+      expect(initialForm(s, DEFAULT_FORM), s).toEqual(before);
+    }
+    expect(initialForm("", DEFAULT_FORM)).not.toEqual(DEFAULT_FORM);
+  });
+  it("keeps explicit presets", () => {
+    expect(initialForm("?preset=before", DEFAULT_FORM)).toEqual(presetForm("before"));
+    expect(initialForm("?x=1&preset=after", DEFAULT_FORM)).toEqual(presetForm("after"));
+    expect(presetForm("after")).not.toEqual(presetForm("before"));
   });
 });
 

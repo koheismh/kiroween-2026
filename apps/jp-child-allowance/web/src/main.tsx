@@ -8,7 +8,7 @@ import { ApprovalBadge, BuildBanner, revealIfHidden, SiteFooter, SiteHeader } fr
 import { approvalLabel } from "@shared/labels.ts";
 import { BoundaryCaveats, EvidenceView } from "./evidence.tsx";
 import { APPROVAL_MEANING, NOT_APPROVED_NOTE } from "../../../../site/src/copy.ts";
-import { initialForm, presetForm } from "./presets.ts";
+import { parsePreset, initialForm, presetForm } from "./presets.ts";
 import type { PresetName } from "./presets.ts";
 import { DEFAULT_FORM, evaluateForm, FIELD_PATH, reasonsAt } from "./view-model.ts";
 import type { FormState, ResultView } from "./view-model.ts";
@@ -123,7 +123,7 @@ function App() {
   };
   // A landing-page link with ?preset= should show the changed number, not only the form.
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).has("preset")) requestAnimationFrame(() => revealIfHidden("result"));
+    if (parsePreset(window.location.search)) requestAnimationFrame(() => revealIfHidden("result"));
   }, []);
   const setChild = (i: number, patch: Partial<FormState["children"][number]>) =>
     setForm((f) => ({ ...f, children: f.children.map((c, j) => (j === i ? { ...c, ...patch } : c)) }));

@@ -9,7 +9,7 @@ import { ApprovalBadge, BuildBanner, Disclaimer, revealIfHidden, SiteFooter, Sit
 import { buildBreakdown, type BreakdownView } from "./breakdown.ts";
 import { LABEL_OFFICIAL, selectEvidence, type EvidenceItem } from "./evidence-view.ts";
 import { APPROVAL_MEANING, NOT_APPROVED_NOTE } from "../../../../site/src/copy.ts";
-import { initialForm, presetForm, type PresetName } from "./presets.ts";
+import { parsePreset, initialForm, presetForm, type PresetName } from "./presets.ts";
 import { DEFAULT_FORM, buildView, type FormState, type View } from "./view-model.ts";
 
 const TAX_YEARS = ["2025", "2024", "2026"];
@@ -255,7 +255,7 @@ function App() {
   };
   // A landing-page link with ?preset= should show the changed number, not only the form.
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).has("preset")) requestAnimationFrame(() => revealIfHidden("result"));
+    if (parsePreset(window.location.search)) requestAnimationFrame(() => revealIfHidden("result"));
   }, []);
   return (
     <>

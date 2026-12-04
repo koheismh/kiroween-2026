@@ -47,8 +47,12 @@ export function presetForm(name: PresetName): FormState | undefined {
   };
 }
 
-/** Initial form: the preset named in the query string, otherwise the given default. */
+/**
+ * Initial form. `?preset=before|after` selects that attested example. With no recognized preset the page opens on
+ * the "before" example, so a first visit already shows the old-rules household. `fallback` is used only when the
+ * pair data cannot be turned into a form. Every field stays editable afterwards.
+ */
 export function initialForm(search: string, fallback: FormState): FormState {
-  const name = parsePreset(search);
-  return (name && presetForm(name)) || fallback;
+  const name = parsePreset(search) ?? "before";
+  return presetForm(name) ?? fallback;
 }
