@@ -23,13 +23,19 @@ Synthetic households (not real people) with expected values derived with ChatGPT
 | JP-01 / JP-02 | Monthly child allowance | 35,000 JPY | 50,000 JPY |
 | US-01 / US-02 | Federal income tax estimate | $3,961.50 | $3,871.50 |
 
-Figures are never summed or combined across outputs, apps, or currencies. Other pairs (JP-09/10, US-03/04) are in the impact report. TODO(Developer): re-check these against the built site before release.
+Figures are never summed or combined across outputs, apps, or currencies. Other pairs (JP-03/04 to JP-09/10 and US-03/04) are in the impact report.
+
+Checked on 2026-12-04 against the public site (see "Apps and deployment"): the landing page cards and the impact page show exactly these figures (35,000 to 50,000 yen per month; $3,961.50 to $3,871.50 per tax year), the impact page lists 5 JP pairs and 2 US pairs (the 14 attested examples), and each app opens on the old-rules example (default and `?preset=before`) and shows the new values with `?preset=after`. The check was made by the agent with a headless browser. The developer separately reported checking the public site (no details were given to the agent).
 
 ## Apps and deployment
-- Landing page: `TODO: public URL (Developer deploys)`
-- JP app: `TODO: URL`
-- US app: `TODO: URL`
-- Repository: `TODO: URL`
+- Landing page: <https://koheismh.github.io/kiroween-2026/>
+- JP app: <https://koheismh.github.io/kiroween-2026/jp-child-allowance/>
+- US app: <https://koheismh.github.io/kiroween-2026/us-tax-estimator/>
+- Impact report: <https://koheismh.github.io/kiroween-2026/impact.html>
+- Repository: <https://github.com/koheismh/kiroween-2026>
+- Crew repository (review app and the S5 example reviews linked from the landing page): <https://github.com/koheismh/changeling-crew>
+
+Deployed on 2026-12-04 by the developer with the GitHub Pages workflow: run #1, started by `koheismh` from `main` at commit `ba8808c`, conclusion success (<https://github.com/koheismh/kiroween-2026/actions/runs/47334173784>). The deployed pages embed `builtFrom` commit `ba8808c`. Commits after it change documentation only; the site shows the code of `ba8808c` until the workflow is run again.
 
 ## Quick start
 Requires Node.js (LTS) and npm. Every script below is in the root `package.json`.
@@ -94,7 +100,7 @@ Source: Children and Families Agency (CFA, こども家庭庁), Japan, for the J
 
 Source: Internal Revenue Service, Internal Revenue Bulletins 2024-45 and 2025-45, for the US snapshots. The IRS says content created or maintained by federal employees in the course of their duties is not subject to copyright, and asks for credit (<https://www.irs.gov/about-irs/use-of-content-from-irsgov>). The agent read that statement. The developer has not recorded a check, and no bulletin item was checked one by one, so the IRS terms are still **not verified**. This project is not approved, endorsed or sponsored by the IRS or the Department of the Treasury, and uses none of their logos, seals or insignia.
 
-**Project code and source content are separate.** The MIT license in the root `LICENSE` covers the project's own code and text. It does not cover the source documents under `apps/*/sources/`, the quotations of them in rule packs and evidence text, or translations derived from them; those stay under the publishers' terms. Original-language sources are preserved unmodified. Open rights questions, none resolved: `docs/spikes/source-licensing-review.md`.
+**Project code and source content are separate.** The MIT license in the root `LICENSE` ("Copyright (c) 2026 koheismh") covers the project's own code and text. The developer reported on 2026-12-04 that MIT is final for this repository and for `changeling-crew` (the agent has no record of when it was decided; it read both `LICENSE` files, which carry the same standard MIT text, and GitHub detects MIT for both). It does not cover the source documents under `apps/*/sources/`, the quotations of them in rule packs and evidence text, or translations derived from them; those stay under the publishers' terms. Original-language sources are preserved unmodified. Open rights questions, none resolved: `docs/spikes/source-licensing-review.md`.
 
 Retrieval times in each `meta.json` are UTC, and the "Retrieved" column shows the UTC date (2026-11-23 UTC is the morning of 2026-11-24 in Japan).
 
@@ -110,12 +116,13 @@ Roles are the agent's reading of the snapshot names; see each `meta.json`.
 
 ## Not verified
 - Devpost rules, deadline, required fields, and `.kiro` requirements: the rules page returned HTTP 403 to the agent. See `docs/submission-checklist.md`; all items are `unverified`.
-- Source rights: the CFA policy and its license version, the terms of the archived pages, the Internet Archive terms, third-party material inside source pages, the IRS statement, and the project `LICENSE` choice. See `docs/spikes/source-licensing-review.md`.
+- Source rights, still open and not resolved by the MIT decision: the CFA policy and its license version, the terms of the archived pages, the Internet Archive terms, third-party material inside source pages, and the IRS statement. See `docs/spikes/source-licensing-review.md` and `apps/NOTICE.md`.
 - Correctness beyond the 14 attested examples (10 JP, 4 US), for example JP age-edge months and US edge cases such as age 65+, dependents, other filing statuses.
 - Browser-side approval verification (deferred).
 - Approval: both production packs carry the developer's signature (commit b437fc3, 2026-12-04, key id `bfa63952de606a49...`), and `verify` and `npm run build:release` report `verified`. The agent did not create these records. This detects later modification only; it is not legal certification and is checked at build time, not in the browser. Any later pack edit needs a new `approve` by the developer.
 - Firefox and Safari; guard hook in Autopilot and spec sub-agent sessions; passphrase strength and key backup.
-- Public availability of the Crew repository.
+- Crew repository: GitHub shows it public and MIT on 2026-12-04 (agent-observed; the developer has not confirmed visibility in the checklist). Its example packs under `examples/s5/` quote IRS bulletin text, and the origin of `assets/icon.png` was not checked.
+- Public site: only headless Edge was used by the agent (desktop and phone sizes). The developer's own check is recorded as reported, without details.
 
 ## Known limitations
 Full list with causes and status: `docs/spikes/checkpoint-2-delivery.md` (entry "Task 7.6 part 2").
@@ -126,15 +133,22 @@ Full list with causes and status: `docs/spikes/checkpoint-2-delivery.md` (entry 
 - Browser-side signature re-verification is deferred.
 - Not tested: Firefox, Safari, a real phone.
 
-## Developer steps
-1. Read the official Kiroween 2026 rules and update `docs/submission-checklist.md`.
-2. After the last pack edit, run `keygen` (once) and `approve` for both apps, and `attest` for ground truth. Enter the passphrase interactively.
+## Developer steps (status on 2026-12-04)
+Done, according to the repository, GitHub, or the developer's report:
+- `keygen`, `approve` and `attest` for both apps (commit b437fc3 holds the approval records). After any later pack edit, run `approve` again.
+- `npm run build:release` succeeds with both apps `verified` (GitHub Actions run #1 built the release).
+- Project license: MIT, final for this repository and for `changeling-crew` (the developer's decision, as reported).
+- Deploy: the developer ran the GitHub Pages workflow; the site is public (see "Apps and deployment"). The developer reported checking the public site.
+
+Open (not reported as done, so not marked done):
+1. Read the official Kiroween 2026 rules and update `docs/submission-checklist.md`; every rules item there is still `unverified`.
+2. Check the CFA policy, the IRS statement and the open questions in `docs/spikes/source-licensing-review.md`, then update the attribution if needed.
 3. Confirm the trust-anchor key id against a copy kept elsewhere.
-4. Run `npm run build:release`; it must succeed.
-5. Choose and confirm the project `LICENSE`; check the CFA policy, the IRS statement and the open questions in `docs/spikes/source-licensing-review.md`, then update the attribution if needed.
-6. Deploy, record the video, fill in the URLs above.
+4. Record the demo video and complete the Devpost submission.
 
 ## Deploy
 Upload only the contents of `dist/` produced by a successful `npm run build:release`, over HTTPS to any static host. Open the public URL afterwards and record the result in `docs/submission-checklist.md`.
 
-**GitHub Pages workflow (manual, not yet run).** `.github/workflows/deploy-pages.yml` builds and publishes `dist/` to GitHub Pages. It has no automatic trigger: the developer starts it with "Run workflow" (`workflow_dispatch`), and it runs only from `main`. It uses `npm ci` and `npm run build:release` on Node 26, so it refuses to publish unless both apps carry the developer's approval. It pins `CHANGELING_TRUSTED_KEY_ID` to the approved public key id (the same id as in `apps/*/trust-anchor.json`), uses no secret or private key, and uses only official `actions/*` actions pinned to commit SHAs. The expected address is `https://koheismh.github.io/kiroween-2026/`; the build uses relative paths, so it works under that sub-path. The developer must first set Settings > Pages > Source to "GitHub Actions" and limit the `github-pages` environment to the `main` branch. The workflow was checked for structure and the build was tested under a `/kiroween-2026/` prefix; it has not run on GitHub, and the Linux runner and the Pages service itself are untested.
+**GitHub Pages workflow (used on 2026-12-04).** `.github/workflows/deploy-pages.yml` builds and publishes `dist/` to GitHub Pages at <https://koheismh.github.io/kiroween-2026/>. It has no automatic trigger: the developer starts it with Actions > "Deploy to GitHub Pages" > "Run workflow" (`workflow_dispatch`), and it runs only from `main`. It uses `npm ci` and `npm run build:release` on Node 26, so it refuses to publish unless both apps carry the developer's approval. It pins `CHANGELING_TRUSTED_KEY_ID` to the approved public key id (the same id as in `apps/*/trust-anchor.json`), uses no secret or private key, and uses only official `actions/*` actions pinned to commit SHAs. The build uses relative paths, so it works under the `/kiroween-2026/` sub-path.
+
+Run #1 (2026-12-04, 12:25 to 12:26 UTC, `main` at `ba8808c`) succeeded and the site is live over HTTPS. The Pages source is "GitHub Actions" (the deployment ran). Whether the developer limited the `github-pages` environment to `main` was not checked; the workflow itself refuses other refs. To redeploy after a change, run the workflow again.

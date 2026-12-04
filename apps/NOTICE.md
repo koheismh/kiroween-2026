@@ -3,11 +3,12 @@
 Agent draft of 2026-12-04, written from public pages the agent read on that date. The developer has not reviewed it. It is not legal advice and not a grant of permission. Details, method and open questions: `docs/spikes/source-licensing-review.md`.
 
 ## 1. Project code and source content are separate
-- **Project code** is under the MIT license in the root `LICENSE` ("Copyright (c) 2026 koheismh"). The developer's final choice is still an open item in `docs/submission-checklist.md`.
+- **Project code** is under the MIT license in the root `LICENSE` ("Copyright (c) 2026 koheismh"). The developer reported on 2026-12-04 that MIT is final for this repository and for the separate `changeling-crew` repository. The agent read both `LICENSE` files: the same standard MIT text, and GitHub detects MIT for both. The decision covers code and the project's own text only. It does not settle the source rights below.
 - **Source content** belongs to its publishers and stays under their terms (sections 3 and 4). The MIT license does not cover:
   - the snapshots under `apps/*/sources/` (`original.bin`, `extracted.txt`);
   - quotations of those texts in rule pack citations (`apps/*/rules/pack.json`) and in `apps/*/web/evidence-text.json`;
   - translations, summaries and interpretations derived from them. They are the developer's work but adapt the source, so they cannot carry wider rights than the source terms give.
+- The same boundary applies in the `changeling-crew` repository: its `examples/s5/run-*/pack.json` files quote IRS bulletin text, and its MIT license does not widen the IRS terms. Its `assets/icon.png` was not inspected, so its origin is unchecked.
 - Snapshots keep the original language (Japanese for JP, English for US). English text elsewhere is a non-official explanation. Outputs of the apps are demonstration estimates, not legal or tax advice.
 
 ## 2. Snapshots
@@ -40,5 +41,8 @@ Not resolved; none of these is marked verified.
 1. The developer has not checked the CFA policy or PDL 1.0 against this use, so README and site do not name a license version (Requirement 9.2).
 2. Governing terms of the two archived pages; Internet Archive terms.
 3. Unmarked third-party material inside CFA pages; each IRS bulletin item.
-4. Status of translations and quotations inside an MIT-licensed repository.
+4. Status of translations and quotations inside the MIT-licensed repositories (the MIT decision does not answer it).
 5. Devpost rules on licensing and third-party content (never read; HTTP 403).
+6. Origin of the Crew repository's `assets/icon.png`; the IRS text quoted in its example packs.
+
+The site is public at <https://koheismh.github.io/kiroween-2026/> since 2026-12-04. Its footers carry the credits and the line that the developer's rights review is not finished; that line stays until the review is.

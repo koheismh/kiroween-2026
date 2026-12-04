@@ -67,3 +67,9 @@ Method: PowerShell regex scans of `original.bin` (HTML) for images, scripts, ifr
 
 ## Not verified
 Anything in this record about legal effect. The agent read public pages and compared them with what the repository does; it is not a legal review.
+
+## Update 2026-12-04, after the deployment
+- The developer deployed the site (GitHub Pages run #1, commit `ba8808c`) and reported checking it. The developer also decided that MIT is final for this repository and for `changeling-crew`. The agent read both `LICENSE` files (same standard MIT text, "Copyright (c) 2026 koheismh"); the GitHub API reports MIT for both and `visibility: public`.
+- None of the unresolved issues above changed. The MIT decision answers which license the project code uses (Requirement 9.8). It does not answer issues 1 to 6 and 8 to 11. In particular, MIT cannot widen what the CFA or the IRS terms allow for quoted source text and translations (issue 6), and the site has been public since 2026-12-04 with the footer line that the developer's rights review is not finished.
+- New issue 13: the `changeling-crew` repository (public, MIT) holds `examples/s5/run-1` to `run-3` with `pack.json` files that quote IRS bulletin text, and `assets/icon.png`. The agent read `run-3/review.md` and listed the repository files; it did not open every file or check where the icon came from. The IRS statement (federal-employee content is not subject to copyright) is the relevant text for the quotes, with the same limits as issue 8.
+- Still not read: the Devpost rules (HTTP 403 earlier), which may add conditions on licensing and third-party content (issue 11).
