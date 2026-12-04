@@ -1,15 +1,21 @@
 // RC-2 (Property 9): development build with unapproved apps succeeds, marks development, writes dist-dev/.
+// Sandboxes start unapproved explicitly; the repository's own approval records are only read.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { appPath } from "@changeling/core/dist/node/approval-files.js";
-import { listFiles, Sandbox, type BuildResult } from "./build-sandbox.ts";
+import { APP_IDS, listFiles, readRealApprovalState, Sandbox, type BuildResult } from "./build-sandbox.ts";
 
 const SLOW = 300_000;
+const realBefore = readRealApprovalState();
+afterAll(() => {
+  expect(readRealApprovalState(), "real approval records, packs or locks changed during RC-2").toEqual(realBefore);
+});
 
 describe("RC-2: development build, apps not approved", () => {
   let sb: Sandbox;
   let r: BuildResult;
   beforeAll(() => {
-    sb = Sandbox.create();
+    sb = Sandbox.create({ unapproved: true });
+    for (const id of APP_IDS) if (sb.hasApprovalRecord(id)) throw new Error(`${id}: sandbox is not unapproved`);
     r = sb.build("development");
   }, SLOW);
   afterAll(() => sb.destroy());
@@ -46,7 +52,7 @@ describe("RC-2: development build, apps not approved", () => {
 
 describe("RC-2: development build, one app failed approval", () => {
   it("still succeeds; failed app carries code pack-digest in site data", () => {
-    const sb = Sandbox.create();
+    const sb = Sandbox.create({ unapproved: true });
     try {
       sb.approve("us-tax-estimator");
       sb.editJson(appPath(sb.app("us-tax-estimator"), "pack"), (p) => {

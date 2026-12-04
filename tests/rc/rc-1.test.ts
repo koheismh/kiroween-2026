@@ -1,18 +1,36 @@
 // RC-1 (Property 9): release refusal and stale-output safety.
 // Black-box: runs `node site/build.ts --mode release` in a sandbox copy of both real apps.
 // Approved states use a temporary key and library functions only.
+// Every sandbox starts unapproved explicitly (the repository itself holds real approvals); tests that need
+// a verified app call sb.approve(), which signs the sandbox copy with a temporary key.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { appPath } from "@changeling/core/dist/node/approval-files.js";
-import { REPO, Sandbox } from "./build-sandbox.ts";
+import { APP_IDS, readRealApprovalState, REPO, Sandbox } from "./build-sandbox.ts";
 
 const SLOW = 300_000;
+const realBefore = readRealApprovalState();
+afterAll(() => {
+  expect(readRealApprovalState(), "real approval records, packs or locks changed during RC-1").toEqual(realBefore);
+});
 let sb: Sandbox;
 beforeEach(() => {
-  sb = Sandbox.create();
+  sb = Sandbox.create({ unapproved: true });
 });
 afterEach(() => sb.destroy());
+
+describe("RC-1: sandbox fixture", () => {
+  it("starts with no approval record for either app, whatever the repository holds", () => {
+    for (const id of APP_IDS) {
+      expect(sb.hasApprovalRecord(id), `${id} sandbox copy still has an approval record`).toBe(false);
+      expect(sb.exists("apps", id, "gate-report.json")).toBe(false);
+      // Unapproved means "no record", not "broken": the pack, lock, public key and trust anchor are still copied.
+      expect(sb.exists("apps", id, "rules", "pack.json")).toBe(true);
+      expect(sb.exists("apps", id, "trust-anchor.json")).toBe(true);
+    }
+  });
+});
 
 /** Plant a previous release output that must never survive a failed or refused release. */
 function plantStale(): void {
@@ -124,7 +142,7 @@ describe("RC-1: output folders are not committed by accident", () => {
   });
 
   it("a leftover .build-tmp-release/ from a crashed build is never published as dist/", () => {
-    const sb2 = Sandbox.create();
+    const sb2 = Sandbox.create({ unapproved: true });
     try {
       mkdirSync(sb2.path(".build-tmp-release"), { recursive: true });
       writeFileSync(sb2.path(".build-tmp-release", "index.html"), "<html>PARTIAL</html>");

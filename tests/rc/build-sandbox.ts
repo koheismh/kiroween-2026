@@ -5,10 +5,15 @@
 // The build is run as a child process with the sandbox as its working root. Real `apps/`, approvals,
 // ground truth, and keys are only read (copied), never written. Approval records are produced with
 // library functions and a temporary in-memory key; no command-line approval tooling is run.
+//
+// A plain copy inherits whatever approval state the repository has (both apps are approved since
+// commit b437fc3). Tests that need unapproved apps must say so: `Sandbox.create({ unapproved: true })`
+// deletes the copied signed record and gate report inside the sandbox only, which is the state the
+// repository had before the developer approved (public key and trust anchor present, no record).
 import { spawnSync } from "node:child_process";
 import { vi } from "vitest";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { REQUIRED_GATES } from "@changeling/core/dist/gates.js";
 import { appPath } from "@changeling/core/dist/node/approval-files.js";
@@ -35,8 +40,11 @@ export class Sandbox {
     this.root = root;
   }
 
-  /** Copy the buildable parts of the repo. `proposals/` is skipped unless `withProposals` is set. */
-  static create(opts: { withProposals?: boolean } = {}): Sandbox {
+  /**
+   * Copy the buildable parts of the repo. `proposals/` is skipped unless `withProposals` is set.
+   * With `unapproved`, both apps start without an approval record, whatever the repository holds.
+   */
+  static create(opts: { withProposals?: boolean; unapproved?: boolean } = {}): Sandbox {
     const root = mkdtempSync(join(REPO, ".build-tmp-rc-"));
     const keep = (src: string): boolean => {
       const rel = relative(REPO, src).split("\\").join("/");
@@ -50,7 +58,30 @@ export class Sandbox {
     for (const f of readdirSync(REPO)) {
       if (/^(package\.json|tsconfig.*\.json)$/.test(f)) cpSync(join(REPO, f), join(root, f));
     }
-    return new Sandbox(root);
+    const sb = new Sandbox(root);
+    if (opts.unapproved) for (const id of APP_IDS) sb.clearApproval(id);
+    return sb;
+  }
+
+  /**
+   * Put one app into the unapproved state by deleting the sandbox copies of the signed approval record and
+   * the gate report. The public key and the trust anchor stay, as before the first real approval.
+   * Refuses any path outside this sandbox, so the repository's real approval records cannot be touched.
+   */
+  clearApproval(id: AppId): void {
+    const base = resolve(this.root) + sep;
+    if (!resolve(this.root).startsWith(resolve(REPO, ".build-tmp-rc-"))) throw new Error(`not a sandbox: ${this.root}`);
+    for (const k of ["record", "gateReport"] as const) {
+      const p = resolve(appPath(this.app(id), k));
+      if (!p.startsWith(base)) throw new Error(`refusing to delete outside the sandbox: ${p}`);
+      rmSync(p, { force: true });
+    }
+    if (this.hasApprovalRecord(id)) throw new Error(`${id}: approval record still present after clearApproval`);
+  }
+
+  /** True when the sandbox copy of the app has a signed approval record. */
+  hasApprovalRecord(id: AppId): boolean {
+    return existsSync(appPath(this.app(id), "record"));
   }
 
   destroy(): void {
@@ -126,6 +157,21 @@ export class Sandbox {
     });
     return { status: r.status, stdout: r.stdout ?? "", stderr: r.stderr ?? "" };
   }
+}
+
+/**
+ * Read-only snapshot of the repository's real approval files (content, or null when absent).
+ * Tests compare it before and after to show that no sandbox operation touched the real records.
+ */
+export function readRealApprovalState(): Record<string, string | null> {
+  const out: Record<string, string | null> = {};
+  for (const id of APP_IDS) {
+    for (const k of ["record", "publicKey", "gateReport", "trustAnchor", "pack", "lock"] as const) {
+      const p = appPath(join(REPO, "apps", id), k);
+      out[`${id}/${relative(join(REPO, "apps", id), p).split("\\").join("/")}`] = existsSync(p) ? readFileSync(p, "utf8") : null;
+    }
+  }
+  return out;
 }
 
 /** Approve both apps with one temporary key; returns its key id. */

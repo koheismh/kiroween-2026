@@ -10,7 +10,9 @@ const SLOW = 300_000;
 const BAD = "this sentence does not occur in any source snapshot 7f3a";
 let sb: Sandbox;
 beforeEach(() => {
-  sb = Sandbox.create();
+  // Start unapproved, as the header says: development mode needs no approval, so an approval failure
+  // inherited from the repository's real records can never be the cause of a result here.
+  sb = Sandbox.create({ unapproved: true });
 });
 afterEach(() => sb.destroy());
 
