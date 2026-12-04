@@ -3,7 +3,7 @@ import { render } from "preact";
 import siteIndex from "virtual:site-index";
 import "@shared/base.css";
 import "./landing.css";
-import { BuildBanner, Disclaimer, SiteHeader } from "@shared/components.tsx";
+import { BuildBanner, SiteFooter, SiteHeader } from "@shared/components.tsx";
 import { appTitle, CFA_COPYRIGHT_URL, formatDelta, formatValue, groupByOutput, KIND_LABEL } from "./view.ts";
 import { pairTitle } from "./pairs.ts";
 import type { AppSiteData } from "@changeling/core";
@@ -19,7 +19,9 @@ function AppImpact({ app }: { app: AppSiteData }) {
   return (
     <section class="stack" id={app.appId}>
       <h2>{t.name}</h2>
-      <p class="small muted">{REPLAY_PAIRS[app.appId] ?? ""}</p>
+      <p class="small muted">
+        {REPLAY_PAIRS[app.appId] ?? ""} <a href={`./${app.appId}/`}>Open the app</a>
+      </p>
       {groups.length === 0 && <p class="notice warn">No impact rows in this build.</p>}
       {groups.map((g) => {
         const counts = app.impact.counts[g.output];
@@ -89,23 +91,32 @@ function App() {
   return (
     <>
       <BuildBanner mode={siteIndex.buildMode} />
-      <SiteHeader title="Impact report" home="./">
-        <nav>
-          <a href="./">Home</a>
-          <a href="./jp-child-allowance/">Japan app</a>
-          <a href="./us-tax-estimator/">US app</a>
-        </nav>
-      </SiteHeader>
+      <SiteHeader title="Impact report" home="./" current="impact" />
+
       <main class="container stack">
         <h1>Impact report</h1>
+        <p class="lead-plain">
+          What each rule change did to example households: the same household under the earlier rules and under the later rules.
+        </p>
         <div class="row">
           <span class="badge warn">historical replay</span>
-          <span class="badge info">synthetic cases (invented households; expected values derived with ChatGPT's help, attested by the developer against official sources, spot-checked, not blind)</span>
+          <span class="badge info">synthetic cases</span>
         </div>
-        <p class="section-lead">
-          Each row compares the same household under an earlier and a later rule state. Nothing is summed across rows, apps or
-          currencies. This is a replay of real snapshots, not live detection.
+        <p class="notice small">
+          The households are invented. Expected values were derived with ChatGPT's help, then attested by the developer against
+          official sources (spot-checked, not blind). Nothing is summed across rows, apps or currencies. This is a replay of real
+          snapshots, not live detection.
         </p>
+        {siteIndex.apps.length > 1 && (
+          <nav class="jump row small" aria-label="Jump to an app">
+            <span class="muted">Jump to:</span>
+            {siteIndex.apps.map((a) => (
+              <a href={`#${a.appId}`} key={a.appId}>
+                {appTitle(a.appId).name}
+              </a>
+            ))}
+          </nav>
+        )}
         <details class="fold">
           <summary>How to read this page</summary>
           <p>
@@ -118,16 +129,13 @@ function App() {
         {siteIndex.apps.map((app) => (
           <AppImpact app={app} key={app.appId} />
         ))}
-        <Disclaimer />
       </main>
-      <footer class="site-footer">
-        <div class="container">
-          <p class="small">
-            Source: Children and Families Agency (Japan); see its <a href={CFA_COPYRIGHT_URL}>copyright policy</a> (terms not yet
-            confirmed by the developer). US figures: IRS Internal Revenue Bulletins (licence statement not verified).
-          </p>
-        </div>
-      </footer>
+      <SiteFooter mode={siteIndex.buildMode}>
+        <p class="small">
+          Source: Children and Families Agency (Japan); see its <a href={CFA_COPYRIGHT_URL}>copyright policy</a> (terms not yet
+          confirmed by the developer). US figures: IRS Internal Revenue Bulletins (licence statement not verified).
+        </p>
+      </SiteFooter>
     </>
   );
 }

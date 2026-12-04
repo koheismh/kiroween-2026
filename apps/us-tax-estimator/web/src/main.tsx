@@ -1,11 +1,11 @@
 // US federal tax estimator: wage form, "as known on" replay control, result, trace.
 // Loads only the production pack embedded in site data. Evaluation runs in the browser.
 import { render } from "preact";
-import { useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
 import siteData from "virtual:site-data";
 import "@shared/base.css";
 import "./styles.css";
-import { ApprovalBadge, BuildBanner, Disclaimer, SiteHeader } from "@shared/components.tsx";
+import { ApprovalBadge, BuildBanner, Disclaimer, revealIfHidden, SiteFooter, SiteHeader } from "@shared/components.tsx";
 import { buildBreakdown, type BreakdownView } from "./breakdown.ts";
 import { LABEL_OFFICIAL, selectEvidence, type EvidenceItem } from "./evidence-view.ts";
 import { APPROVAL_MEANING, NOT_APPROVED_NOTE } from "../../../../site/src/copy.ts";
@@ -86,11 +86,14 @@ function Form({ form, set }: { form: FormState; set: (p: Partial<FormState>) => 
 
 function Result({ view }: { view: View }) {
   return (
-    <section class="card us-result" aria-live="polite" aria-label="Result">
-      <div class="row" style="justify-content:space-between">
+    <section class="card us-result" id="result" aria-live="polite" aria-label="Result">
+      <div class="row result-head">
         <h2 style="margin:0">Estimate</h2>
-        <ApprovalBadge approval={siteData.approval} />
+        <ApprovalBadge approval={siteData.approval} packDigest={siteData.packDigest}>
+          <p>{APPROVAL_MEANING}</p>
+        </ApprovalBadge>
       </div>
+      {siteData.approval.status === "verified" ? null : <p class="small muted">{NOT_APPROVED_NOTE}</p>}
       <p class="result-meta small muted" style="margin-top:var(--space-2)">
         <span>Tax year {view.taxYear} (period {view.period})</span>
         <span>As known on {view.knowledgeDate || "no date"}</span>
@@ -117,17 +120,17 @@ function Result({ view }: { view: View }) {
           {view.supersededNote && <p class="notice warn" style="margin-top:var(--space-3)">{view.supersededNote}</p>}
           <h3 style="margin-top:var(--space-4)">Trace: rule versions used</h3>
           <div class="table-wrap">
-            <table class="trace">
+            <table class="trace stacked">
               <thead>
                 <tr><th>Rule</th><th>Version</th><th>Known from</th><th class="num">Citations</th></tr>
               </thead>
               <tbody>
                 {view.trace.map((t) => (
                   <tr key={`${t.ruleId}@${t.versionId}`}>
-                    <td class="mono">{t.ruleId}</td>
-                    <td class="mono">{t.versionId}</td>
-                    <td>{t.knownFrom} <span class="muted small">({t.basis})</span></td>
-                    <td class="num">{t.citations}</td>
+                    <td class="mono" data-label="Rule">{t.ruleId}</td>
+                    <td class="mono" data-label="Version">{t.versionId}</td>
+                    <td data-label="Known from">{t.knownFrom} <span class="muted small">({t.basis})</span></td>
+                    <td class="num" data-label="Citations">{t.citations}</td>
                   </tr>
                 ))}
               </tbody>
@@ -245,12 +248,19 @@ function App() {
   const set = (p: Partial<FormState>) => setForm((f) => ({ ...f, ...p }));
   const applyPreset = (name: PresetName) => {
     const next = presetForm(name);
-    if (next) setForm(next);
+    if (next) {
+      setForm(next);
+      requestAnimationFrame(() => revealIfHidden("result"));
+    }
   };
+  // A landing-page link with ?preset= should show the changed number, not only the form.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("preset")) requestAnimationFrame(() => revealIfHidden("result"));
+  }, []);
   return (
     <>
       <BuildBanner mode={siteData.buildMode} />
-      <SiteHeader title="US tax estimator" />
+      <SiteHeader title="US tax estimator" current="us" />
       <div class="us-hero">
         <div class="container">
           <h1>US federal tax estimator</h1>
@@ -268,14 +278,14 @@ function App() {
             <button type="button" class="btn" onClick={() => applyPreset("before")}>Old rules: known on 2025-06-30</button>
             <button type="button" class="btn" onClick={() => applyPreset("after")}>New rules: known on 2025-12-31</button>
           </div>
-          <p class="hint">
-            Each button fills in the same household from the project's attested example pair, at a date before or after the law. The tax year stays 2025; only the "As known on" date changes which rules are used. Move it to watch
-            the answer switch between the old and the new rules.
-          </p>
-          <p class="small muted" title={APPROVAL_MEANING}>
-            {APPROVAL_MEANING}
-            {siteData.approval.status === "verified" ? "" : ` ${NOT_APPROVED_NOTE}`}
-          </p>
+          <p class="hint">Each button loads the same example household. Only the "As known on" date changes which rules are used.</p>
+          <details class="small">
+            <summary>How the replay controls work</summary>
+            <p class="hint">
+              Each button fills in the same household from the project's attested example pair, at a date before or after the law. The tax year stays 2025; only the "As known on" date changes which rules are used. Move it to watch
+              the answer switch between the old and the new rules.
+            </p>
+          </details>
         </section>
         <div class="us-layout">
           <Form form={form} set={set} />
@@ -294,6 +304,7 @@ function App() {
           </p>
         </section>
       </main>
+      <SiteFooter mode={siteData.buildMode} />
     </>
   );
 }

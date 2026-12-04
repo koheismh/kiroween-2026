@@ -3,7 +3,7 @@ import { render } from "preact";
 import siteIndex from "virtual:site-index";
 import "@shared/base.css";
 import "./landing.css";
-import { ApprovalBadge, BuildBanner, Disclaimer, SiteHeader } from "@shared/components.tsx";
+import { ApprovalBadge, BuildBanner, SiteFooter, SiteHeader } from "@shared/components.tsx";
 import {
   appTitle,
   CFA_COPYRIGHT_URL,
@@ -15,11 +15,30 @@ import {
   type WorkedExample,
 } from "./view.ts";
 import { pairTitle } from "./pairs.ts";
-import { APPROVAL_MEANING, GLOSSARY, INTRO_SENTENCE, NOT_APPROVED_NOTE, presetHref, REFORM_CARDS, REPLAY_HOW, S5_STORY, WHY_LINES } from "./copy.ts";
+import {
+  APPROVAL_MEANING,
+  APPROVAL_SHORT,
+  GLOSSARY,
+  HOW_IT_WORKS,
+  INTRO_SENTENCE,
+  NOT_APPROVED_NOTE,
+  presetHref,
+  REFORM_CARDS,
+  REPLAY_HOW,
+  S5_STORY,
+  WHY_LINES,
+} from "./copy.ts";
 
 const apps = siteIndex.apps;
 const figures = leadFigures(apps);
 const figureFor = (appId: string): Figure | undefined => figures.find((f) => f.appId === appId);
+
+/** The three destinations a first-time visitor needs, with the same names as the header navigation. */
+const DESTINATIONS = [
+  { href: "./jp-child-allowance/", title: "Japan Child Allowance", sub: "Household calculator, October 2024 reform" },
+  { href: "./us-tax-estimator/", title: "US Income Tax", sub: "Wage tax estimate, 2025 deduction change" },
+  { href: "./impact.html", title: "Impact Report", sub: "Every before/after example household" },
+];
 
 function FigureCard({ appId }: { appId: string }) {
   const fig = figureFor(appId);
@@ -38,16 +57,20 @@ function FigureCard({ appId }: { appId: string }) {
       <div class="app-name">{t.name}</div>
       <p class="household">Household: {pairTitle(fig.row.pairId)}</p>
       <div class="figure" aria-label={`${fig.meta.label} before and after`}>
-        <span class="tag">Old rules</span>
-        <span class="value old">{fig.before}</span>
+        <div class="fig-side">
+          <span class="tag">Old rules</span>
+          <span class="value old">{fig.before}</span>
+        </div>
         <span class="arrow" aria-hidden="true">→</span>
-        <span class="tag">New rules</span>
-        <span class="value">{fig.after}</span>
+        <div class="fig-side">
+          <span class="tag">New rules</span>
+          <span class="value">{fig.after}</span>
+        </div>
       </div>
       <div class="unit">
-        {fig.meta.label}, {fig.meta.per}. <span class="delta">{fig.delta}</span>
+        {fig.meta.label}, {fig.meta.per}. <span class="delta">Change: {fig.delta}</span>
       </div>
-      <div class="row">
+      <div class="row figure-actions">
         <a class="btn" href={presetHref(appId, "before")}>
           Open with the old rules
         </a>
@@ -67,7 +90,6 @@ function FigureCard({ appId }: { appId: string }) {
           <p class="reform-when">{reform.when}</p>
         </div>
       )}
-
     </div>
   );
 }
@@ -84,22 +106,49 @@ function Hero() {
             <li key={l}>{l}</li>
           ))}
         </ul>
-        <div class="grid">
+        <nav class="cta-row" aria-label="Open the demos">
+          {DESTINATIONS.map((d) => (
+            <a class="cta" href={d.href} key={d.href}>
+              <span class="cta-title">{d.title}</span>
+              <span class="cta-sub">{d.sub}</span>
+            </a>
+          ))}
+        </nav>
+        <p class="repo-link">
+          <a href={REPO_URL}>Source code on GitHub</a>
+        </p>
+        <div class="grid figures">
           {["jp-child-allowance", "us-tax-estimator"].map((id) => (
             <FigureCard appId={id} key={id} />
           ))}
         </div>
-        <div class="cta-row">
-          {["jp-child-allowance", "us-tax-estimator"].map((id) => (
-            <a class="btn" href={`./${id}/`} key={id}>
-              Try the {id === "jp-child-allowance" ? "Japan" : "US"} example
-            </a>
-          ))}
-          <a class="btn secondary" href="./impact.html">Impact report</a>
-          <a class="btn secondary" href={REPO_URL}>Repository</a>
-        </div>
-        <p class="try-hint">Try it. {REPLAY_HOW["jp-child-allowance"]} {REPLAY_HOW["us-tax-estimator"]}</p>
+        <details class="hero-fold">
+          <summary>How to replay each change yourself</summary>
+          <ul>
+            <li>{REPLAY_HOW["jp-child-allowance"]}</li>
+            <li>{REPLAY_HOW["us-tax-estimator"]}</li>
+          </ul>
+        </details>
       </div>
+    </section>
+  );
+}
+
+function HowItWorks() {
+  return (
+    <section class="stack" id="how-it-works">
+      <h2>How it works</h2>
+      <p class="section-lead">Agents draft, fixed code checks, a human decides.</p>
+      <ol class="steps how">
+        {HOW_IT_WORKS.map((s) => (
+          <li key={s.title} class={s.tone ?? ""}>
+            <strong>{s.title}.</strong> {s.text}
+          </li>
+        ))}
+      </ol>
+      <p class="small muted">
+        The full seven-step workflow, including what is and is not reusable, is <a href="#workflow">further down this page</a>.
+      </p>
     </section>
   );
 }
@@ -135,8 +184,8 @@ function Experiment() {
 
 function Workflow() {
   return (
-    <section class="stack">
-      <h2>The change workflow</h2>
+    <section class="stack" id="workflow">
+      <h2>The change workflow in detail</h2>
       <p class="section-lead">
         This is the reviewable path the kit is built around: agents draft, fixed code checks, a human decides. The reusable parts are the gates, the approval check and the impact report formats. Snapshot comparison and drafting were not built as reusable tools. The production packs were
         built in spike S1. Only the US 2025 standard deduction change ran through the full workflow, as a historical experiment (S5,
@@ -179,7 +228,7 @@ function Worked() {
   if (examples.length === 0) return null;
   return (
     <section class="stack">
-      <h2>Worked examples</h2>
+      <h2>Worked examples: the official text behind each number</h2>
       <p class="section-lead">
         One attested before/after pair per app, with a passage from the official snapshot behind the new rule. The quote is in the
         original language. The English text is a non-official translation.
@@ -193,9 +242,7 @@ function Worked() {
               Old result: <strong>{ex.figure.before}</strong>. New result: <strong>{ex.figure.after}</strong> ({ex.figure.meta.label},{" "}
               {ex.figure.meta.per}). Synthetic case.
             </p>
-            <p class="small muted">
-              Source passage ({ex.publisher}, snapshot <code>{ex.snapshotId}</code>; rule citation <code>{ex.citationId}</code>):
-            </p>
+            <p class="small muted">Official source passage ({ex.publisher}):</p>
             <blockquote class="quote">{ex.quote}</blockquote>
             {ex.translation ? (
               <>
@@ -214,6 +261,12 @@ function Worked() {
               The check confirms the quote exists in the snapshot. It does not verify legal interpretation.{" "}
               <a href={ex.url}>Source page</a>
             </p>
+            <details class="small">
+              <summary>Technical references</summary>
+              <p class="muted">
+                Snapshot <code>{ex.snapshotId}</code>, rule citation <code>{ex.citationId}</code>.
+              </p>
+            </details>
           </div>
         ))}
       </div>
@@ -225,9 +278,8 @@ function Approval() {
   return (
     <section class="stack">
       <h2>Approval status</h2>
-      <p class="section-lead">Checked when the site was built. The browser does not re-verify signatures.</p>
-      <p class="notice">
-        {APPROVAL_MEANING}
+      <p class="section-lead">
+        {APPROVAL_SHORT} Your browser does not re-check it.
         {apps.some((a) => a.approval.status !== "verified") ? ` ${NOT_APPROVED_NOTE}` : ""}
       </p>
       <div class="grid">
@@ -235,15 +287,14 @@ function Approval() {
         {apps.map((app) => (
           <div class="card" key={app.appId}>
             <h3>{appTitle(app.appId).name}</h3>
-            <p>
-              <ApprovalBadge approval={app.approval} />
-            </p>
-            <p class="small muted">
-              Rule pack fingerprint (SHA-256, first 16 characters): {app.packDigest ? <code>{app.packDigest.slice(0, 16)}…</code> : "n/a"}
-            </p>
+            <ApprovalBadge approval={app.approval} packDigest={app.packDigest} />
           </div>
         ))}
       </div>
+      <details class="fold">
+        <summary>What approval means, and what it does not</summary>
+        <p class="notice">{APPROVAL_MEANING}</p>
+      </details>
     </section>
   );
 }
@@ -326,33 +377,25 @@ function App() {
   return (
     <>
       <BuildBanner mode={siteIndex.buildMode} />
-      <SiteHeader title="Rule-change control skeleton" home="./">
-        <nav>
-          <a href="./jp-child-allowance/">Japan app</a>
-          <a href="./us-tax-estimator/">US app</a>
-          <a href="./impact.html">Impact report</a>
-        </nav>
-      </SiteHeader>
+      <SiteHeader title="Rule-change control skeleton" home="./" current="home" />
       <Hero />
       <main class="container stack">
-        <Approval />
+        <HowItWorks />
         <Reuse />
         <Worked />
+        <Approval />
         <Experiment />
         <Workflow />
-        <Glossary />
         <Honesty />
+        <Glossary />
       </main>
-      <footer class="site-footer">
-        <div class="container">
-          <Disclaimer />
-          <p class="small">
-            Source: Children and Families Agency (Japan); see its <a href={CFA_COPYRIGHT_URL}>copyright policy</a>. The developer has
-            not yet confirmed that the CFA terms cover this use. US figures come from IRS Internal Revenue Bulletins; the IRS
-            licence statement has not been verified.
-          </p>
-        </div>
-      </footer>
+      <SiteFooter mode={siteIndex.buildMode}>
+        <p class="small">
+          Source: Children and Families Agency (Japan); see its <a href={CFA_COPYRIGHT_URL}>copyright policy</a>. The developer has
+          not yet confirmed that the CFA terms cover this use. US figures come from IRS Internal Revenue Bulletins; the IRS
+          licence statement has not been verified.
+        </p>
+      </SiteFooter>
     </>
   );
 }

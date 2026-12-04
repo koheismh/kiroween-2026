@@ -212,7 +212,49 @@ td code { white-space: nowrap; }
   table.stacked td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; color: var(--c-muted); }
 }
 
+/* Same labeled-row layout at every width, for tables in narrow columns (the JP trace beside the result). */
+table.stacked-always { min-width: 0; }
+table.stacked-always thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+table.stacked-always, table.stacked-always tbody, table.stacked-always tr, table.stacked-always td { display: block; width: 100%; }
+table.stacked-always tr { border: 1px solid var(--c-border); border-radius: var(--radius); margin-bottom: var(--space-2); padding: var(--space-2); }
+table.stacked-always td { border: 0; padding: 0.15rem var(--space-2); text-align: left; white-space: normal; }
+table.stacked-always td.num { text-align: left; }
+table.stacked-always td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; color: var(--c-muted); font-family: var(--font-sans); }
+
 @media (min-width: 48rem) {
   h1 { font-size: 2.25rem; }
   .container { padding: var(--space-5); }
 }
+/* Main navigation: the same four destinations on every page, shown as tappable pills. */
+.site-header .main-nav { gap: var(--space-2); }
+.site-header .main-nav a {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 2.5rem; padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--c-border); border-radius: 999px;
+  font-weight: 600; font-size: 0.95rem; text-decoration: none; color: var(--c-text); background: var(--c-surface);
+}
+.site-header .main-nav a:hover { border-color: var(--c-primary); color: var(--c-primary-dark); }
+.site-header .main-nav a[aria-current="page"] { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+@media (max-width: 47.99rem) {
+  .site-header .container { padding-top: var(--space-3); padding-bottom: var(--space-3); gap: var(--space-2); }
+  .site-header .page-title { display: none; }
+  .site-header .main-nav { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .site-header .main-nav a { font-size: 0.9rem; text-align: center; }
+}
+
+/* Cards: a heading at the top of a card needs no extra space above it. */
+.card > h2:first-child, .card > h3:first-child { margin-top: 0; }
+
+/* Disclosure controls: one consistent look for every expandable section. */
+details > summary { cursor: pointer; color: var(--c-primary-dark); font-weight: 600; }
+details > summary:hover { text-decoration: underline; }
+
+/* Approval badge with its expandable build-time verification details. */
+.approval { display: inline-flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); max-width: 100%; }
+.approval-details > summary { font-size: 0.85rem; }
+.approval-panel { margin-top: var(--space-2); padding: var(--space-3); background: var(--c-bg); border: 1px solid var(--c-border); border-radius: 8px; max-width: 40rem; }
+.approval-panel p:last-child { margin-bottom: 0; }
+code.digest { overflow-wrap: anywhere; word-break: break-all; }
+
+.site-footer .build-info { font-weight: 600; }
+td .badge { border-radius: 6px; }

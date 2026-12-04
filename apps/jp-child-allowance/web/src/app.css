@@ -44,3 +44,5 @@ input[aria-invalid="true"] { border-color: var(--c-danger); }
 .ev-source { margin-bottom: var(--space-3); }
 
 button[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+.try-it .row { margin-bottom: var(--space-2); }

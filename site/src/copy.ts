@@ -13,8 +13,21 @@ export const INTRO_SENTENCE =
 
 export const WHY_LINES: readonly string[] = [
   "A calculator that follows a law keeps showing a confident number after the law changes, so nobody notices it is wrong.",
-  "The kit saves the official source, compares versions, checks every rule edit with fixed code, and asks a human to sign before release.",
+  "The kit keeps a copy of each official source, checks every rule edit with fixed code, and lets a release ship only after a human signs the rules.",
   "Below, the same household is calculated under the old rules and the new rules.",
+];
+
+/** Short, visible version of APPROVAL_MEANING. The full sentence stays one click away. */
+export const APPROVAL_SHORT =
+  "Approved means the developer digitally signed the rules, the results of the automatic checks and the human-checked example answers. This site checked the signature when it was built. It is not legal certification.";
+
+/** Plain-English summary of the workflow for first-time visitors. The detailed seven steps follow it. */
+export const HOW_IT_WORKS: readonly { title: string; text: string; tone?: "human" | "advice" }[] = [
+  { title: "Save the official source", text: "Each version of the official page is kept in its original language with a fingerprint, so old and new text can be compared." },
+  { title: "Draft the rule change", text: "An AI agent (or a person) proposes the edit to the calculator's rules and quotes the official text behind it." },
+  { title: "Check it with fixed code", text: "Every quote must appear in the saved source, and the rules must reproduce example answers checked by a human. No AI takes part in these checks." },
+  { title: "A human signs", text: "The developer signs the rules and the check results. A release build refuses rules without a valid signature.", tone: "human" },
+  { title: "Show the impact", text: "Example households are calculated under the old and the new rules, side by side, each in its own currency." },
 ];
 
 export interface ReformCard {

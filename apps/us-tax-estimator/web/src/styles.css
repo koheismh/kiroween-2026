@@ -73,3 +73,6 @@ h1, h2, h3 { font-family: var(--font-serif); letter-spacing: -0.01em; }
 .evidence dt { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--c-muted); margin-top: var(--space-3); }
 .evidence dd { margin: var(--space-1) 0 0; overflow-wrap: anywhere; }
 .evidence blockquote { margin: 0 0 var(--space-2); padding-left: var(--space-3); border-left: 3px solid var(--c-primary); font-family: var(--font-serif); }
+
+.result-head { justify-content: space-between; align-items: flex-start; }
+.try-it .row { margin-bottom: var(--space-2); }

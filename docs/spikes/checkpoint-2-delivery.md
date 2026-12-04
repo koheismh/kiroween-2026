@@ -161,3 +161,17 @@ Fixes done. Task 7.6 stays open: CP3 needs the Developer's `approve` on both app
 - NOT verified: Firefox, Safari, a real phone; JP wording against the legal text (it follows the pack logic only); release build (still waits for the developer's `approve`).
 ### Status
 Fixes done. Task 7.6 stays open.
+
+## 2026-12-04 First-visitor UX polish (UI only; no rule, approval or calculation changes)
+### What changed
+- Same four-item navigation (Home, Japan Child Allowance, US Income Tax, Impact Report) on every page, from one shared `SiteHeader`; pill style, current page highlighted, 2x2 grid below 48rem.
+- Landing: three labeled destination tiles right after the introduction; figures show "Old rules" and "New rules" above each value; the long replay instructions moved into "How to replay each change yourself"; new "How it works" section (five plain steps) before the detailed seven-step workflow; snapshot and citation IDs in "Technical references"; approval section shortened (see `docs/decisions.md`, same date).
+- Apps: "Try" cards keep the preset buttons and a one-line hint; the full explanation is in "How the replay controls work". After a preset button or a `?preset=` link, the result scrolls into view only if it is off screen (mobile). JP trace uses labeled rows so the side column needs no horizontal scroll; US trace stacks below 48rem.
+- Impact page: plain lead sentence, short badges with the synthetic-case disclosure as a notice, jump links, "Open the app" per section.
+- Footer on all four pages: disclaimer and build mode.
+### Checks
+- `npm run typecheck` exit 0. `npm run build:release` and `npm run build:dev` exit 0 (both apps `verified`).
+- Headless Edge 26 over the DevTools protocol (scripts kept outside the repository), release `dist/` at 1366x860 and 390x844, dev `dist-dev/` at both sizes: no horizontal overflow and no console errors on any page; four nav items on every page; all nav, tile, preset and jump links return 200; release shows no banner and footer "Release build."; dev shows the "Development build" banner and footer on every page.
+- Same run, interactions: JP presets give ¥35,000 and ¥50,000 per month, US presets give USD 3,961.50 and USD 3,871.50 (standard deduction 15,000.00 and 15,750.00), equal to the landing figures from the attested pair; on 390 px the result is at the top of the viewport after a preset click and after a `?preset=` link; unsupported inputs (JP known-on 2024-07-01 with payment month 2024-10, US married filing jointly) show no number. Verification details show the full key ID and the 64-character pack digest for both apps.
+- `npm test`: 46 files, 396 passed, 5 failed. The 5 failures are RC-1 (4) and RC-2 (1). They expect the repository's apps to be `not-approved`, but both have been approved since commit b437fc3. The same 5 failed on commit b437fc3 with no UI changes (`npx vitest run tests/rc/rc-1.test.ts tests/rc/rc-2.test.ts` with the working tree stashed, earlier the same day). Two Path_Guard failures seen in an earlier full run (a 5 s timeout and a property counterexample) did not recur. Not investigated further.
+- NOT verified: Firefox, Safari, a real phone, screen readers, keyboard-only navigation beyond focus styles.

@@ -1,9 +1,9 @@
 // Small Preact components shared by the landing page, the impact page, and both apps.
 import type { ApprovalInfo, BuildMode } from "@changeling/core";
 import type { ComponentChildren } from "preact";
-import { approvalLabel, buildModeLabel, DISCLAIMER } from "./labels.ts";
+import { approvalDetail, approvalLabel, buildModeLabel, DISCLAIMER } from "./labels.ts";
 
-// Shown only in development builds. Release builds render nothing.
+// Shown only in development builds. Release builds render nothing; the footer still names the build mode.
 export function BuildBanner({ mode }: { mode: BuildMode }) {
   if (mode === "release") return null;
   return (
@@ -13,16 +13,62 @@ export function BuildBanner({ mode }: { mode: BuildMode }) {
   );
 }
 
-export function ApprovalBadge({ approval }: { approval: ApprovalInfo }) {
+/**
+ * Plain-English approval badge. The build-time verification details (key ID, pack fingerprint, what the
+ * signature covers) sit in an expandable section so they stay one click away without crowding the page.
+ */
+export function ApprovalBadge({ approval, packDigest, children }: { approval: ApprovalInfo; packDigest?: string; children?: ComponentChildren }) {
   const l = approvalLabel(approval);
-  return <span class={`badge ${l.tone}`}>{l.text}</span>;
+  return (
+    <div class="approval">
+      <span class={`badge ${l.tone}`}>{l.text}</span>
+      <details class="approval-details">
+        <summary>Verification details</summary>
+        <div class="approval-panel small">
+          <p>{approvalDetail(approval)}</p>
+          {approval.keyId && (
+            <p>
+              Signing key ID: <code class="digest">{approval.keyId}</code>
+            </p>
+          )}
+          {packDigest && (
+            <p>
+              Rule pack fingerprint (SHA-256): <code class="digest">{packDigest}</code>
+            </p>
+          )}
+          {children}
+        </div>
+      </details>
+    </div>
+  );
 }
 
 export function Disclaimer() {
   return <p class="small muted">{DISCLAIMER}</p>;
 }
 
-export function SiteHeader({ title, home = "../", children }: { title: string; home?: string; children?: ComponentChildren }) {
+/** Footer for every page: disclaimer, page-specific notes, and the build mode (Requirement 4.14). */
+export function SiteFooter({ mode, children }: { mode: BuildMode; children?: ComponentChildren }) {
+  return (
+    <footer class="site-footer">
+      <div class="container">
+        <Disclaimer />
+        {children}
+        <p class="small build-info">{buildModeLabel(mode)}. Approval status was checked when this site was built.</p>
+      </div>
+    </footer>
+  );
+}
+
+const NAV: { id: string; label: string; path: string }[] = [
+  { id: "home", label: "Home", path: "" },
+  { id: "jp", label: "Japan Child Allowance", path: "jp-child-allowance/" },
+  { id: "us", label: "US Income Tax", path: "us-tax-estimator/" },
+  { id: "impact", label: "Impact Report", path: "impact.html" },
+];
+
+// `home` is the relative path to the site root ("./" on top-level pages, "../" on app pages).
+export function SiteHeader({ title, home = "../", current }: { title: string; home?: string; current?: "home" | "jp" | "us" | "impact" }) {
   return (
     <header class="site-header">
       <div class="container">
@@ -40,9 +86,28 @@ export function SiteHeader({ title, home = "../", children }: { title: string; h
           </svg>
           Changeling Kit
         </a>
-        <span class="muted">{title}</span>
-        {children}
+        <span class="muted page-title">{title}</span>
+        <nav class="main-nav" aria-label="Main">
+          {NAV.map((n) => (
+            <a key={n.id} href={`${home}${n.path}`} aria-current={n.id === current ? "page" : undefined}>
+              {n.label}
+            </a>
+          ))}
+        </nav>
       </div>
     </header>
   );
+}
+
+/**
+ * Scrolls an element into view only when it is off screen. Used after a preset button so the changed
+ * result is visible on small screens, where the result sits below the form.
+ */
+export function revealIfHidden(id: string): void {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const top = el.getBoundingClientRect().top;
+  if (top >= 0 && top < window.innerHeight - 160) return;
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
 }

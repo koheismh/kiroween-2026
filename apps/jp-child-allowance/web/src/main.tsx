@@ -1,10 +1,10 @@
 // JP household editor. Evaluates in the browser with the core's pure evaluator on the embedded pack.
 import { render } from "preact";
-import { useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
 import siteData from "virtual:site-data";
 import "@shared/base.css";
 import "./app.css";
-import { ApprovalBadge, BuildBanner, Disclaimer, SiteHeader } from "@shared/components.tsx";
+import { ApprovalBadge, BuildBanner, revealIfHidden, SiteFooter, SiteHeader } from "@shared/components.tsx";
 import { approvalLabel } from "@shared/labels.ts";
 import { BoundaryCaveats, EvidenceView } from "./evidence.tsx";
 import { APPROVAL_MEANING, NOT_APPROVED_NOTE } from "../../../../site/src/copy.ts";
@@ -38,7 +38,7 @@ const errId = (view: ResultView, path: string) => (reasonsAt(view, path).length 
 function ResultCard({ view }: { view: ResultView }) {
   const label = approvalLabel(siteData.approval);
   return (
-    <section class="card result" aria-live="polite" aria-labelledby="result-h">
+    <section class="card result" id="result" aria-live="polite" aria-labelledby="result-h">
       <h2 id="result-h">Result</h2>
       {view.kind === "ok" ? (
         <>
@@ -80,7 +80,7 @@ function Trace({ view }: { view: ResultView }) {
     <section class="card" aria-labelledby="trace-h">
       <h2 id="trace-h">Trace: rule versions used</h2>
       <div class="table-wrap">
-        <table>
+        <table class="stacked-always">
           <thead>
             <tr>
               <th>Rule</th>
@@ -93,13 +93,13 @@ function Trace({ view }: { view: ResultView }) {
           <tbody>
             {view.trace.map((t, i) => (
               <tr key={i}>
-                <td>
+                <td data-label="Rule">
                   <code>{t.ruleId}</code>
                 </td>
-                <td>{t.versionId}</td>
-                <td>{t.knownFrom}</td>
-                <td>{t.knownFromBasis}</td>
-                <td class="num">{t.citationCount}</td>
+                <td data-label="Version">{t.versionId}</td>
+                <td data-label="Known from">{t.knownFrom}</td>
+                <td data-label="Basis">{t.knownFromBasis}</td>
+                <td class="num" data-label="Citations">{t.citationCount}</td>
               </tr>
             ))}
           </tbody>
@@ -116,29 +116,32 @@ function App() {
   const set = (patch: Partial<FormState>) => setForm((f) => ({ ...f, ...patch }));
   const applyPreset = (name: PresetName) => {
     const next = presetForm(name);
-    if (next) setForm(next);
+    if (next) {
+      setForm(next);
+      requestAnimationFrame(() => revealIfHidden("result"));
+    }
   };
+  // A landing-page link with ?preset= should show the changed number, not only the form.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("preset")) requestAnimationFrame(() => revealIfHidden("result"));
+  }, []);
   const setChild = (i: number, patch: Partial<FormState["children"][number]>) =>
     setForm((f) => ({ ...f, children: f.children.map((c, j) => (j === i ? { ...c, ...patch } : c)) }));
 
   return (
     <>
       <BuildBanner mode={siteData.buildMode} />
-      <SiteHeader title="Japan child allowance" />
+      <SiteHeader title="Japan child allowance" current="jp" />
       <main class="container stack">
         <div>
           <h1>Japan child allowance estimator</h1>
           <p class="muted">
             Child allowance (jidō teate, a Japanese government payment each month for each child) for one household, before and after the October 2024 reform. Change any input and the result updates.
           </p>
-          <p class="row">
-            <ApprovalBadge approval={siteData.approval} />
-            <span class="badge info">{siteData.buildMode === "development" ? "Development build" : "Release build"}</span>
-          </p>
-          <p class="small muted" title={APPROVAL_MEANING}>
-            {APPROVAL_MEANING}
-            {siteData.approval.status === "verified" ? "" : ` ${NOT_APPROVED_NOTE}`}
-          </p>
+          <ApprovalBadge approval={siteData.approval} packDigest={siteData.packDigest}>
+            <p>{APPROVAL_MEANING}</p>
+          </ApprovalBadge>
+          {siteData.approval.status === "verified" ? null : <p class="small muted">{NOT_APPROVED_NOTE}</p>}
         </div>
 
         <section class="card try-it" aria-labelledby="try-h">
@@ -155,9 +158,13 @@ function App() {
               New rules: October 2024 payment
             </button>
           </div>
-          <p class="hint">
-            Each button fills in the same household from the project's attested example pair. To switch between the old and the new rules, change the payment month between 2024-09 and 2024-10. The "As known on" date does not switch the rules; it only decides whether the saved official page was already available (payment month 2024-10 with a date before 2024-07-31 gives no number).
-          </p>
+          <p class="hint">Each button loads the same example household. The payment month decides which rules apply.</p>
+          <details class="small">
+            <summary>How the replay controls work</summary>
+            <p class="hint">
+              Each button fills in the same household from the project's attested example pair. To switch between the old and the new rules, change the payment month between 2024-09 and 2024-10. The "As known on" date does not switch the rules; it only decides whether the saved official page was already available (payment month 2024-10 with a date before 2024-07-31 gives no number).
+            </p>
+          </details>
         </section>
 
         <div class="layout">
@@ -290,8 +297,8 @@ function App() {
           {view.kind === "ok" ? <EvidenceView trace={view.trace} evidence={siteData.evidence} pack={siteData.pack} /> : <BoundaryCaveats pack={siteData.pack} />}
         </div>
 
-        <Disclaimer />
       </main>
+      <SiteFooter mode={siteData.buildMode} />
     </>
   );
 }
