@@ -107,7 +107,7 @@ Roles are the agent's reading of the snapshot names; see each `meta.json`.
 - Snapshot licenses (CFA license version, IRS statement) and the project `LICENSE` choice.
 - Correctness beyond the 14 attested examples (10 JP, 4 US), for example JP age-edge months and US edge cases such as age 65+, dependents, other filing statuses.
 - Browser-side approval verification (deferred).
-- No real approval exists from agent work: `approve` is a developer step.
+- Approval: both production packs carry the developer's signature (commit b437fc3, 2026-12-04, key id `bfa63952de606a49...`), and `verify` and `npm run build:release` report `verified`. The agent did not create these records. This detects later modification only; it is not legal certification and is checked at build time, not in the browser. Any later pack edit needs a new `approve` by the developer.
 - Firefox and Safari; guard hook in Autopilot and spec sub-agent sessions; passphrase strength and key backup.
 - Public availability of the Crew repository.
 

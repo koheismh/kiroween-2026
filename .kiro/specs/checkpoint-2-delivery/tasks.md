@@ -98,7 +98,7 @@ Finalized 2026-12-03 with the Developer's refinements (requirements.md, Introduc
     - Read the three Crew `review.md` files with the file-read tool only
     - _Requirements: 2.5, 5.4, 5.5, 7.2, 7.5, 7.7, 7.12, 10.1 to 10.16_
 
-- [ ] 7. RC_Suite, integration checkpoints, independent review, and local completion
+- [x] 7. RC_Suite, integration checkpoints, independent review, and local completion
   - [x] 7.1 Write the RC_Suite from the spec (lane R1; does not implement features; wave 1 for RC-3, RC-5, RC-7, RC-10; wave 2 for RC-1, RC-2, RC-4, RC-6, RC-8)
     - Black-box tests in `tests/rc/` against the contracts in the design; temp directories and temporary keys only
     - _Requirements: 15.10, 4.9, 7.4, 16.1, 3.13, 2.4_
@@ -116,7 +116,7 @@ Finalized 2026-12-03 with the Developer's refinements (requirements.md, Introduc
     - `semantic_reviewer` on the delivery diff; a red-team agent that tries to make a release build pass with unapproved or altered packs in temp copies; an honesty reviewer for site and README text against the records and steering; a translation reviewer for the JP quotes; `validation` once at the end
     - Findings go to the integrator; no reviewer edits files
     - _Requirements: 13.4, 14.7_
-  - [-] 7.6 Fix pass and CP3 local completion (Dec 3, 23:00 JST)
+  - [x] 7.6 Fix pass and CP3 local completion (Dec 3, 23:00 JST)
     - Fixes by file owner in parallel; RC_Suite and full tests green; `build:release` green with both apps `verified`; if a pack changed, the Developer re-approves first
     - No timed fallback (removed 2026-12-03): the release build requires both apps `verified`; until the Developer approves, say in the README that it is not yet approved
     - Record with commands, outcomes, deferrals, and what was not verified; commit and push by file name

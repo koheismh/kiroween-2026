@@ -199,3 +199,40 @@ Fixes done. Task 7.6 stays open.
 - Tests: the old assertion "unknown preset gives DEFAULT_FORM" encoded the replaced behavior. It is now "no preset or an unrecognized value gives the before example" (`""`, `"?"`, `"?x=1"`, `"?preset="`, `?preset=nope`, `BEFORE`, `__proto__`) plus "explicit before and after are kept" in both apps. The existing tests that evaluate both presets against the impact report are unchanged.
 - Checks: `npm test` 46 files, 404 passed; `npm run typecheck` and `npm run build:release` exit 0 (both `verified`). Headless Edge on the release `dist/` (1366 and 390 px): with no query JP shows ¥35,000 per month, 3 payments a year (payment month 2024-09, as known on 2024-09-30) and US shows deduction USD 15,000.00 and tax USD 3,961.50 (known on 2025-06-30); `?preset=after` gives ¥50,000, 6 a year and USD 15,750.00 / USD 3,871.50; `?preset=nope` equals the default; editing wages (80000 gives USD 9,214.00) and income, and the "New rules" buttons from the default state, still work; no console errors; a default load does not scroll.
 - Not changed: rule packs, approval records, ground truth, calculation code, view models. Not verified: Firefox, Safari, real devices.
+## 2026-12-04 Task 7.6 part 5 and CP3: local completion closed
+Closes the "Status" line of part 2 ("CP3: waiting for the developer's `approve`"). This entry changes that status; earlier entries are kept as written.
+### Production approvals (checked, not created, by the agent)
+- Both apps have a developer-signed approval: commit b437fc3 "chore: approve both production rule packs", author koheismh, 2026-12-04. Records: `apps/*/approvals/approval.json`, `approvedAt` 2026-12-04, approver key id `bfa63952de606a49...` (same key for both, pinned by `apps/*/trust-anchor.json`), pack digests `1a95d8e4756a73fb...` (JP) and `8d63a533996c6470...` (US).
+- Check run by the agent (read-only): `node packages/core/dist/node/bin.js verify --app apps/jp-child-allowance` and `... --app apps/us-tax-estimator`: both `OK: approved 2026-12-04 by key bfa63952de606a49`, exit 0. The build reports `verified` for both apps.
+- `git diff --name-only b437fc3 HEAD` over `apps/*/approvals`, `apps/*/ground-truth`, `apps/*/sources`, `apps/*/trust-anchor.json`, `apps/*/rules`, `apps/*/gate-report.json`, `packages/core/src`, `.kiro/hooks`: no changes. The approved packs are the shipped packs. `CHANGELING_PASSPHRASE` is not set in this environment; no key, passphrase or `.env` file is tracked (the only search hits are fake payloads in `scripts/guard-protected-paths.test.ts`).
+- Agent did not run `approve`, `attest` or `keygen`. Trust boundary unchanged: this detects silent modification, not a developer who controls both key and repository.
+### Commands and results (2026-12-04, HEAD 1cef160)
+- `npm run typecheck`: exit 0.
+- `npm test`: 46 files, 404 tests passed.
+- `npm run test:rc`: 11 files, 116 passed (RC_Suite green; the RC-1, RC-2 and RC-8 sandboxes now start unapproved explicitly, see the entry "RC-1 and RC-2 failures after the real approvals").
+- `npm run build:release`: exit 0, `jp-child-allowance: verified`, `us-tax-estimator: verified`, output in `dist/`. `npm run build:dev`: exit 0, both `verified`. No `.build-tmp-*` folder left.
+- Rendered release pages (headless Edge 158.0.4370.45 over the DevTools protocol, scripts kept outside the repository; an earlier entry on this date says "Edge 26", which was wrong, the version had not been checked): all four pages load only same-origin files (5, 4, 4 and 4 requests, 0 foreign), no console errors, no horizontal overflow at 1366 and 390 px. The landing figures are ¥35,000 to ¥50,000 per month and $3,961.50 to $3,871.50 per tax year, equal to the attested pairs.
+### Developer's browser verification (as reported)
+- The developer reported that they checked the site in a browser and made visual-review findings, which were fixed in part 4 (commit 34363b7: US ledger overflow, JP support label, diff wording, inferred-case marking). The developer also reported a final browser verification of the working site. No log, screenshots, browser names or versions, or page list were given to the agent. This is recorded as the developer's report, not independently verified. The agent's own checks are the headless Edge runs above and in earlier entries.
+### Developer-requested improvements after the approval (UI only; no pack, approval, ground-truth or calculation change)
+- 7d37d8d: build-mode banner hidden in release builds (development keeps it; the footer names the build mode on every page).
+- 233cb06: shared four-item navigation, three destination tiles on the landing page, plain "Approved by the developer" label with key ID and pack digest under "Verification details", progressive disclosure of replay and approval text, result scrolled into view after a preset on small screens, readable traces.
+- e70fb7a: Kiroween visual identity (night navy and violet; contrast check of every visible text element found 10 failures, fixed; 0 failures at the end).
+- 7731c36: RC-1, RC-2 and RC-8 test sandboxes start unapproved explicitly.
+- 1cef160: both apps open on the "before" attested example when the URL has no recognized preset.
+- Each change has its own entry in this file or in `docs/decisions.md` with checks and what was not verified.
+### Completion criteria of task 7.6
+| Criterion | Result |
+|---|---|
+| Fixes by file owner; RC_Suite and full tests green | met: 116 and 404 tests passed |
+| `build:release` green with both apps `verified` | met: exit 0 |
+| If a pack changed, the developer re-approves first | no pack changed after approval (diff above) |
+| No timed fallback; README says so while unapproved | superseded: both approved, README updated |
+| Record with commands, outcomes, deferrals, what was not verified | this entry and parts 1 to 4 |
+| Commit and push by file name | done at this entry's commit |
+### Deferrals and remaining limitations
+- Deferred (unchanged, listed in part 2 and in the README "Known limitations"): browser WebCrypto re-verification; `outputs.json`, `impact-pairs.json` and `web/evidence-text.json` outside the signature; guard hook matcher omits `control_pwsh_process` and can be bypassed; stale `dist` on a locked Windows file; evidence views list every citation of a used rule version; open translation items (SF-1, SF-3 to SF-8).
+- Not verified: correctness beyond the 14 attested examples (10 JP, 4 US) and the JP age-edge months; the JP `knownFrom` snapshot-date upper bound; legal interpretation (the quote check only shows the text exists in the snapshot); Firefox, Safari, real phones, keyboard-only and screen-reader use, Windows high-contrast mode; the guard hook in a real Autopilot or sub-agent session; the independent review file `docs/spikes/checkpoint-2-review.md` (supplied by the developer).
+- Open developer-only items (not agent tasks, not closed here): read the official Devpost rules and update `docs/submission-checklist.md` (every item still `unverified`); confirm that `koheismh/changeling-crew` is public; choose the project `LICENSE`; confirm the CFA terms and the IRS licence statement; deploy `dist/` over HTTPS and open the public URL; record the video; fill the README URLs (`TODO`); the README figure re-check marked `TODO(Developer)`. Internal deadline Dec 4 evening JST, submission Dec 5 07:00 JST.
+### Status
+- Task 7.6 and top-level task 7: closed 2026-12-04. The CP3 target was 2026-12-03 23:00 JST; the checkpoint closed about 20 hours after it, because the developer's `approve` came on Dec 4 and the UI work followed.
