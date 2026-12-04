@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "packDigest": "1a95d8e4756a73fb8f96cba055c180a3b6f26653eb2445428e4eb7333ec69909",
+  "gates": [
+    {
+      "id": "schema",
+      "status": "pass"
+    },
+    {
+      "id": "citations",
+      "status": "pass"
+    },
+    {
+      "id": "ground-truth",
+      "status": "pass"
+    }
+  ]
+}

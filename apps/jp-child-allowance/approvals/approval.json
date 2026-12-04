@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "payload": {
+    "packDigest": "1a95d8e4756a73fb8f96cba055c180a3b6f26653eb2445428e4eb7333ec69909",
+    "gateReportDigest": "f2d7863d6f8d50fc24a01b2b1a14c942dd198ec63781e17445fda26f3be655f2",
+    "groundTruthLockDigest": "89c8788a1a106f635ade2a00950450317aa84142a8e8256c15926516bc2d99db",
+    "approverKeyId": "bfa63952de606a49605e7bcb6386270150b6977cad4079d55529fec2c9ef4bcd",
+    "approvedAt": "2026-12-04"
+  },
+  "signature": "NlPN/t3MU3BwfXG4YGCCwmNQoZQyl/k9tsK5IbSWN0ZE0zTwNXQSFfEZoW+gvOHwJOoGeLuJP07jtfncCSgpBA=="
+}
