@@ -3,7 +3,9 @@ import type { ApprovalInfo, BuildMode } from "@changeling/core";
 import type { ComponentChildren } from "preact";
 import { approvalLabel, buildModeLabel, DISCLAIMER } from "./labels.ts";
 
+// Shown only in development builds. Release builds render nothing.
 export function BuildBanner({ mode }: { mode: BuildMode }) {
+  if (mode === "release") return null;
   return (
     <div class={`build-banner ${mode}`} role="status">
       {buildModeLabel(mode)}
