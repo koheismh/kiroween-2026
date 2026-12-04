@@ -3,10 +3,9 @@ import { render } from "preact";
 import siteIndex from "virtual:site-index";
 import "@shared/base.css";
 import "./landing.css";
-import { ApprovalBadge, BuildBanner, SiteFooter, SiteHeader } from "@shared/components.tsx";
+import { ApprovalBadge, BuildBanner, SiteFooter, SiteHeader, SourceAttribution } from "@shared/components.tsx";
 import {
   appTitle,
-  CFA_COPYRIGHT_URL,
   CREW_REVIEWS,
   leadFigures,
   REPO_URL,
@@ -390,11 +389,7 @@ function App() {
         <Glossary />
       </main>
       <SiteFooter mode={siteIndex.buildMode}>
-        <p class="small">
-          Source: Children and Families Agency (Japan); see its <a href={CFA_COPYRIGHT_URL}>copyright policy</a>. The developer has
-          not yet confirmed that the CFA terms cover this use. US figures come from IRS Internal Revenue Bulletins; the IRS
-          licence statement has not been verified.
-        </p>
+        <SourceAttribution show="both" />
       </SiteFooter>
     </>
   );

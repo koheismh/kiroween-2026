@@ -139,6 +139,9 @@ pre {
 .site-footer a { color: var(--c-ghost); }
 .site-footer a:hover { color: #fff; }
 .site-footer .build-info { color: var(--c-on-night); }
+.source-credit { max-width: 56rem; }
+.source-credit p { margin: 0 0 var(--space-2); }
+.source-credit strong { color: var(--c-on-night); }
 
 /* Build-mode banner (shown on every page) */
 .build-banner {

@@ -49,16 +49,27 @@ Status of all dates: `unverified against Rules_Page`.
 The description "two distinct applications from your foundation" comes from the 2025 edition page `https://kiroween-2025.devpost.com/`. It is not confirmed for 2026.
 
 ## License items
-
+Agent notes added 2026-12-04 from `docs/spikes/source-licensing-review.md` and `apps/NOTICE.md`. The Agent read the public pages named there. No status below was changed to verified, and only the Developer may do that. The notes are not legal advice and not a grant of permission.
 | Item | Status | Note |
 |---|---|---|
-| Project code license (root `LICENSE`) | open item for the Developer | The Developer must confirm the chosen license is final (Requirement 9.8). |
-| Snapshot `jp-cfa-annai-20231204` (publisher: Children and Families Agency, via web.archive.org) | license unverified | No terms statement recorded. CFA copyright policy: `https://www.cfa.go.jp/copyright-policy` (not checked by the Agent). |
-| Snapshot `jp-cfa-mottoouen` (CFA) | license unverified | Same as above. |
-| Snapshot `jp-cfa-mottoouen-20240731` (CFA, via web.archive.org) | license unverified | Same as above. |
-| Snapshot `us-irb-2024-45` (IRS) | license unverified | IRS licence statement not verified. |
-| Snapshot `us-irb-2025-45` (IRS) | license unverified | IRS licence statement not verified. |
-
+| Project code license (root `LICENSE`) | open item for the Developer | Root `LICENSE` is MIT, "Copyright (c) 2026 koheismh". The Developer must confirm it is final (Requirement 9.8). The MIT license covers project code and original text only. It does not cover source snapshots, quotations of them in rule packs and evidence text, or translations derived from them (see `apps/NOTICE.md`). The Devpost rules on licensing were not read (HTTP 403). |
+| Snapshot `jp-cfa-annai-20231204` (publisher: Children and Families Agency, via web.archive.org) | license unverified | Agent read the current CFA policy (it names PDL 1.0 as the default terms) and the archived policy pages nearest to 2023-12-04 and 2024-07-31 (Standard Terms of Use 2.0, which also asked for a reference date). Which terms govern this archived page is not established. Contains the CFA logo (excluded from the terms) by URL only. |
+| Snapshot `jp-cfa-mottoouen` (CFA) | license unverified | Page as it stood at retrieval. Current policy as above. Two illustrations and two PDF links are referenced by URL only; their rights holders are not stated on the page. |
+| Snapshot `jp-cfa-mottoouen-20240731` (CFA, via web.archive.org) | license unverified | Archived page. Nearest archived policy (2024-07-15) shows Standard Terms 2.0. Two illustrations and the CFA logo are referenced by URL only. |
+| Snapshot `us-irb-2024-45` (IRS) | license unverified | Agent read the IRS statement: content created or maintained by federal employees in their duties is not subject to copyright, credit requested, copyrighted or linked material needs the holder's permission, no use of Treasury or IRS insignia that suggests endorsement. It is a statement about copyright status, not a license, and the bulletin items were not checked one by one. Saved HTML embeds Font Awesome Free icons (CC BY 4.0 per its page, attribution comments kept). |
+| Snapshot `us-irb-2025-45` (IRS) | license unverified | Same as `us-irb-2024-45`. |
+### Source rights: checks only the Developer can mark verified
+Every row: status `unverified`. Details and reasons: `docs/spikes/source-licensing-review.md`, "Unresolved rights issues".
+| # | Check | Status | Verified value | Verified on |
+|---|---|---|---|---|
+| L1 | Read the CFA copyright policy (`https://www.cfa.go.jp/copyright-policy`) and PDL 1.0 yourself; decide whether README and site may name the license version (Requirement 9.2) | unverified | | |
+| L2 | Decide which terms govern the two archived CFA pages (Standard Terms 2.0 at publication, PDL 1.0 now), or keep the credit line that satisfies both | unverified | | |
+| L3 | Read the Internet Archive's terms of use for copying archived pages | unverified | | |
+| L4 | Decide whether quotations and translations of CFA text inside the MIT repository need their own terms line, or ask the CFA | unverified | | |
+| L5 | Confirm the footer "(c) Children and Families Agency, Government of Japan" is an ownership line and not a different license | unverified | | |
+| L6 | Read the IRS statement (`https://www.irs.gov/about-irs/use-of-content-from-irsgov`) and confirm it covers the two bulletins used | unverified | | |
+| L7 | Confirm the Devpost rules on licensing and third-party content (Required item 5 above) | unverified | | |
+| L8 | Confirm the site footers and README credit lines are acceptable, then remove "The developer's rights review of these sources is not finished" only when this review is finished | unverified | | |
 ## Crew repository visibility
 
 | Item | Status |
@@ -80,3 +91,4 @@ The description "two distinct applications from your foundation" comes from the 
 ## History
 
 No earlier entries. Created 2026-12-03 with every item `unverified`.
+2026-12-04: the Agent expanded the notes in "License items" and added the rows L1 to L8, all `unverified`. No status was changed to verified. Replaced note text of the snapshot rows: "No terms statement recorded. CFA copyright policy: `https://www.cfa.go.jp/copyright-policy` (not checked by the Agent)" (CFA rows) and "IRS licence statement not verified" (IRS rows).

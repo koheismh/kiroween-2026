@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { approvalDetail, approvalLabel, buildModeLabel } from "./labels.ts";
+import { approvalDetail, approvalLabel, buildModeLabel, SOURCE_CREDIT, SOURCE_LINKS } from "./labels.ts";
 
 describe("shared labels", () => {
   it("labels build modes", () => {
@@ -14,6 +14,24 @@ describe("shared labels", () => {
     expect(ok.tone).toBe("ok");
     expect(ok.text).toBe("Approved by the developer");
     expect(ok.text).not.toContain("abcdef");
+  });
+
+  it("credits both publishers without naming a license or claiming permission", () => {
+    const all = [SOURCE_CREDIT.jp.lead, SOURCE_CREDIT.jp.detail, SOURCE_CREDIT.us.lead, SOURCE_CREDIT.us.detail, SOURCE_CREDIT.review].join(" ");
+    // Requirement 9.1: the exact CFA credit and the policy link.
+    expect(SOURCE_CREDIT.jp.lead).toContain("Source: Children and Families Agency");
+    expect(SOURCE_LINKS.cfaPolicy).toBe("https://www.cfa.go.jp/copyright-policy");
+    expect(SOURCE_LINKS.irsUse).toBe("https://www.irs.gov/about-irs/use-of-content-from-irsgov");
+    // Requirement 9.2: no license version until the developer has checked the policy page.
+    expect(all).not.toMatch(/PDL|Public Data License|CC BY|Creative Commons|Standard Terms/i);
+    // Honest limits: the edit is attributed to the project, translations are non-official, no endorsement, rights review open.
+    expect(SOURCE_CREDIT.jp.detail).toContain("non-official");
+    expect(SOURCE_CREDIT.jp.detail).toContain("not the agency's");
+    expect(SOURCE_CREDIT.jp.detail).toContain("has not endorsed");
+    expect(SOURCE_CREDIT.us.detail).toContain("not approved, endorsed or sponsored");
+    expect(SOURCE_CREDIT.review).toContain("not finished");
+    // No blanket-permission wording.
+    expect(all).not.toMatch(/fully licensed|free to use|public domain|permission (is|has been) granted|cleared/i);
   });
 
   it("describes verification as build-time only", () => {

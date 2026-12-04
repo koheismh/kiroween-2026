@@ -3,8 +3,8 @@ import { render } from "preact";
 import siteIndex from "virtual:site-index";
 import "@shared/base.css";
 import "./landing.css";
-import { BuildBanner, SiteFooter, SiteHeader } from "@shared/components.tsx";
-import { appTitle, CFA_COPYRIGHT_URL, formatDelta, formatValue, groupByOutput, KIND_LABEL } from "./view.ts";
+import { BuildBanner, SiteFooter, SiteHeader, SourceAttribution } from "@shared/components.tsx";
+import { appTitle, formatDelta, formatValue, groupByOutput, KIND_LABEL } from "./view.ts";
 import { pairTitle } from "./pairs.ts";
 import type { AppSiteData } from "@changeling/core";
 
@@ -131,10 +131,7 @@ function App() {
         ))}
       </main>
       <SiteFooter mode={siteIndex.buildMode}>
-        <p class="small">
-          Source: Children and Families Agency (Japan); see its <a href={CFA_COPYRIGHT_URL}>copyright policy</a> (terms not yet
-          confirmed by the developer). US figures: IRS Internal Revenue Bulletins (licence statement not verified).
-        </p>
+        <SourceAttribution show="both" />
       </SiteFooter>
     </>
   );

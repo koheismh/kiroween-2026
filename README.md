@@ -90,7 +90,13 @@ Outputs are demonstration estimates, not legal or tax advice. Impact numbers com
 Rule engines and AI-assisted rule maintenance are not new: see [OpenFisca](https://openfisca.org) and LexImpact. The claim here is limited to a small reusable change-control skeleton with machine-checked citations, approval verified at build time, and reuse in two distinct apps.
 
 ## Source snapshots and licensing
-Source: Children and Families Agency (CFA), Japan, for the JP snapshots. See the CFA copyright policy: <https://www.cfa.go.jp/copyright-policy>. The developer has not yet confirmed that the CFA terms cover this use, and no license version is named (including "CFA Public Data License 1.0"). The IRS licence statement was **not verified**. Details: `apps/NOTICE.md`. Original-language sources are preserved unmodified.
+Source: Children and Families Agency (CFA, こども家庭庁), Japan, for the JP snapshots. The CFA content is used under the terms of the CFA copyright policy, <https://www.cfa.go.jp/copyright-policy>, with the source credited. The project's edits, English translations and calculations are the developer's work, not the agency's, and the translations are non-official. The developer has not yet checked that policy against this use, so no license version is named here. What the agent read, including the terms in force when the archived pages were published, is in `apps/NOTICE.md`.
+
+Source: Internal Revenue Service, Internal Revenue Bulletins 2024-45 and 2025-45, for the US snapshots. The IRS says content created or maintained by federal employees in the course of their duties is not subject to copyright, and asks for credit (<https://www.irs.gov/about-irs/use-of-content-from-irsgov>). The agent read that statement. The developer has not recorded a check, and no bulletin item was checked one by one, so the IRS terms are still **not verified**. This project is not approved, endorsed or sponsored by the IRS or the Department of the Treasury, and uses none of their logos, seals or insignia.
+
+**Project code and source content are separate.** The MIT license in the root `LICENSE` covers the project's own code and text. It does not cover the source documents under `apps/*/sources/`, the quotations of them in rule packs and evidence text, or translations derived from them; those stay under the publishers' terms. Original-language sources are preserved unmodified. Open rights questions, none resolved: `docs/spikes/source-licensing-review.md`.
+
+Retrieval times in each `meta.json` are UTC, and the "Retrieved" column shows the UTC date (2026-11-23 UTC is the morning of 2026-11-24 in Japan).
 
 | Snapshot id | Role | Original URL | Retrieved | SHA-256 | Publisher |
 |---|---|---|---|---|---|
@@ -104,7 +110,7 @@ Roles are the agent's reading of the snapshot names; see each `meta.json`.
 
 ## Not verified
 - Devpost rules, deadline, required fields, and `.kiro` requirements: the rules page returned HTTP 403 to the agent. See `docs/submission-checklist.md`; all items are `unverified`.
-- Snapshot licenses (CFA license version, IRS statement) and the project `LICENSE` choice.
+- Source rights: the CFA policy and its license version, the terms of the archived pages, the Internet Archive terms, third-party material inside source pages, the IRS statement, and the project `LICENSE` choice. See `docs/spikes/source-licensing-review.md`.
 - Correctness beyond the 14 attested examples (10 JP, 4 US), for example JP age-edge months and US edge cases such as age 65+, dependents, other filing statuses.
 - Browser-side approval verification (deferred).
 - Approval: both production packs carry the developer's signature (commit b437fc3, 2026-12-04, key id `bfa63952de606a49...`), and `verify` and `npm run build:release` report `verified`. The agent did not create these records. This detects later modification only; it is not legal certification and is checked at build time, not in the browser. Any later pack edit needs a new `approve` by the developer.
@@ -125,7 +131,7 @@ Full list with causes and status: `docs/spikes/checkpoint-2-delivery.md` (entry 
 2. After the last pack edit, run `keygen` (once) and `approve` for both apps, and `attest` for ground truth. Enter the passphrase interactively.
 3. Confirm the trust-anchor key id against a copy kept elsewhere.
 4. Run `npm run build:release`; it must succeed.
-5. Choose and confirm the project `LICENSE`; confirm snapshot license terms.
+5. Choose and confirm the project `LICENSE`; check the CFA policy, the IRS statement and the open questions in `docs/spikes/source-licensing-review.md`, then update the attribution if needed.
 6. Deploy, record the video, fill in the URLs above.
 
 ## Deploy

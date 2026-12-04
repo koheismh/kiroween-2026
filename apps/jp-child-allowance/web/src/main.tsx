@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "preact/hooks";
 import siteData from "virtual:site-data";
 import "@shared/base.css";
 import "./app.css";
-import { ApprovalBadge, BuildBanner, revealIfHidden, SiteFooter, SiteHeader } from "@shared/components.tsx";
+import { ApprovalBadge, BuildBanner, revealIfHidden, SiteFooter, SiteHeader, SourceAttribution } from "@shared/components.tsx";
 import { approvalLabel } from "@shared/labels.ts";
 import { BoundaryCaveats, EvidenceView } from "./evidence.tsx";
 import { APPROVAL_MEANING, NOT_APPROVED_NOTE } from "../../../../site/src/copy.ts";
@@ -298,7 +298,9 @@ function App() {
         </div>
 
       </main>
-      <SiteFooter mode={siteData.buildMode} />
+      <SiteFooter mode={siteData.buildMode}>
+        <SourceAttribution show="jp" />
+      </SiteFooter>
     </>
   );
 }

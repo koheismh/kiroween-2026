@@ -167,7 +167,6 @@ export const CREW_REVIEWS: CrewReview[] = [
 ];
 
 export const REPO_URL = "https://github.com/koheismh/kiroween-2026";
-export const CFA_COPYRIGHT_URL = "https://www.cfa.go.jp/copyright-policy";
 
 export const APP_TITLES: Record<string, { name: string; blurb: string }> = {
   "jp-child-allowance": {

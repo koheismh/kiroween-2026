@@ -1,7 +1,7 @@
 // Small Preact components shared by the landing page, the impact page, and both apps.
 import type { ApprovalInfo, BuildMode } from "@changeling/core";
 import type { ComponentChildren } from "preact";
-import { approvalDetail, approvalLabel, buildModeLabel, DISCLAIMER } from "./labels.ts";
+import { approvalDetail, approvalLabel, buildModeLabel, DISCLAIMER, SOURCE_CREDIT, SOURCE_LINKS } from "./labels.ts";
 
 // Shown only in development builds. Release builds render nothing; the footer still names the build mode.
 export function BuildBanner({ mode }: { mode: BuildMode }) {
@@ -45,6 +45,27 @@ export function ApprovalBadge({ approval, packDigest, children }: { approval: Ap
 
 export function Disclaimer() {
   return <p class="small muted">{DISCLAIMER}</p>;
+}
+
+/** Source credit for the page: the Japan source, the US source, or both. Policy links are the publishers' own pages. */
+export function SourceAttribution({ show }: { show: "jp" | "us" | "both" }) {
+  return (
+    <div class="source-credit small">
+      {show !== "us" && (
+        <p>
+          <strong>{SOURCE_CREDIT.jp.lead}</strong> {SOURCE_CREDIT.jp.detail} <a href={SOURCE_LINKS.cfaPolicy}>CFA copyright policy</a>.
+        </p>
+      )}
+      {show !== "jp" && (
+        <p>
+          <strong>{SOURCE_CREDIT.us.lead}</strong> {SOURCE_CREDIT.us.detail} <a href={SOURCE_LINKS.irsUse}>IRS statement on use of content</a>.
+        </p>
+      )}
+      <p>
+        {SOURCE_CREDIT.review} <a href={SOURCE_LINKS.notice}>Source notice</a>.
+      </p>
+    </div>
+  );
 }
 
 /** Footer for every page: disclaimer, page-specific notes, and the build mode (Requirement 4.14). */
