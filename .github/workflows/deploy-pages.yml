@@ -1,0 +1,103 @@
+# Deploy Changeling Kit to GitHub Pages.
+#
+# - Manual only (workflow_dispatch). Nothing runs on push, pull request or schedule.
+# - Runs only from main. From any other branch the build job fails at its first step.
+# - `npm run build:release` refuses to build unless both apps carry a valid developer approval, so an
+#   unapproved or modified rule pack cannot reach the deploy job. Only dist/ is published.
+# - No secret, private key or passphrase is used. CHANGELING_TRUSTED_KEY_ID is the PUBLIC approver key ID
+#   (also in apps/*/trust-anchor.json). Pinning it here is the out-of-band check described in the README:
+#   the build fails with `untrusted-key` if the approvals were signed by any other key.
+# - The site is served from https://koheismh.github.io/kiroween-2026/. The build uses relative paths only
+#   (Vite base "./"), so no base-path setting is needed; the "Check the release output" step guards that.
+#
+# One-time repository setup by the developer (this file cannot do it):
+#   Settings > Pages > Build and deployment > Source: GitHub Actions
+#   Settings > Environments > github-pages > Deployment branches and tags: main only
+#
+# Action versions are pinned to commit SHAs (release tag in the comment). Update them deliberately.
+
+name: Deploy to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Refuse to run outside main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Deployment is allowed from refs/heads/main only. This run is on: $GITHUB_REF"
+          exit 1
+
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # Node 26 is the LTS line (Lithium). The build runs `node site/build.ts`, which needs native
+          # TypeScript support. Tested locally on 26.13.1.
+          node-version: "26"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build release (requires both apps to be developer-approved)
+        env:
+          CHANGELING_TRUSTED_KEY_ID: bfa63952de606a49605e7bcb6386270150b6977cad4079d55529fec2c9ef4bcd
+        run: npm run build:release
+
+      - name: Check the release output
+        run: |
+          set -eu
+          for f in index.html impact.html jp-child-allowance/index.html us-tax-estimator/index.html; do
+            test -f "dist/$f" || { echo "::error::dist/$f is missing"; exit 1; }
+          done
+          # The site lives under /kiroween-2026/, so no built page may point at the host root.
+          if grep -rEn --include='*.html' --include='*.css' '(href|src)="/[^/]|url\(\s*/[^/]' dist; then
+            echo "::error::root-absolute path found in dist; it would break under /kiroween-2026/"
+            exit 1
+          fi
+          if [ -e .build-tmp-release ]; then
+            echo "::error::temporary release folder was left behind"
+            exit 1
+          fi
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Upload dist/ as the Pages artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

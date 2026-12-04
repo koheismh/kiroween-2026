@@ -84,6 +84,7 @@ Every row: status `unverified`. Details and reasons: `docs/spikes/source-licensi
 
 | Item | Status |
 |---|---|
+| GitHub Pages workflow `.github/workflows/deploy-pages.yml` added 2026-12-04 by the Agent (manual `workflow_dispatch`, main only). Not run. Before the first run the Developer sets Settings > Pages > Source to "GitHub Actions" and limits the `github-pages` environment to `main`. | not run; unverified |
 | Deployed only the output of a successful `npm run build:release` (`dist/`), over HTTPS | unverified |
 | Public URL opened after deployment; result recorded here | unverified |
 | Demo video recorded | unverified |
